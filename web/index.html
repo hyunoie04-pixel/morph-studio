@@ -1,0 +1,2885 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>형태소 스튜디오 · 한국어 형태소 분석 &amp; 오개념 진단</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg-canvas: #F2F4F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F9FAFB;
+      --bg-elevated: #F4F6F9;
+
+      --ink-primary: #191F28;
+      --ink-secondary: #4E5968;
+      --ink-muted: #8B95A1;
+
+      --blue: #3182F6;
+      --blue-hover: #1B64DA;
+      --blue-soft: #E8F3FF;
+      --blue-ring: rgba(49, 130, 246, 0.22);
+
+      --success: #00B37E;
+      --success-ink: #047857;
+      --success-soft: #E8FAF4;
+
+      --error: #F04452;
+      --error-ink: #BE123C;
+      --error-soft: #FFECEF;
+
+      --warn: #F59E0B;
+      --warn-ink: #B45309;
+      --warn-soft: #FFF4E5;
+
+      --border-hairline: rgba(0, 27, 55, 0.07);
+      --shadow-card: 0 2px 14px rgba(0, 27, 55, 0.045);
+      --shadow-float: 0 10px 30px rgba(0, 27, 55, 0.08);
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+      /* 품사 시맨틱 칩 컬러 (WCAG AA 이상 대비) */
+      --chip-noun-bg: #E8F3FF;  --chip-noun-ink: #1B64DA;
+      --chip-josa-bg: #F3E8FF;  --chip-josa-ink: #6D28D9;
+      --chip-verb-bg: #E8FAF4;  --chip-verb-ink: #047857;
+      --chip-ep-bg:   #FFF4E5;  --chip-ep-ink:   #B45309;
+      --chip-eomi-bg: #FFECEF;  --chip-eomi-ink: #BE123C;
+      --chip-affix-bg:#E6F7FA;  --chip-affix-ink:#0E7490;
+      --chip-mod-bg:  #EEF1F5;  --chip-mod-ink:  #333D4B;
+      --chip-etc-bg:  #F2F4F6;  --chip-etc-ink:  #6B7684;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; border: none; background: none; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2.5px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* ===== Top Sticky Glass Navigation ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .brand-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(49, 130, 246, 0.12);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+    .status-pill.live { background: var(--success-soft); color: var(--success-ink); }
+    .status-pill.live .status-dot { background: var(--success); }
+
+    /* Segmented Tabs */
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--bg-canvas);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+    .nav-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      min-height: 38px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .nav-tab:hover { color: var(--ink-primary); }
+    .nav-tab.active {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      box-shadow: 0 2px 8px rgba(0, 27, 55, 0.08);
+    }
+    .badge-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--error-soft);
+      color: var(--error-ink);
+    }
+
+    /* Audio Control Pill */
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .icon-pill-btn:hover { background: #E5E8EB; color: var(--ink-primary); }
+    .icon-pill-btn:active { transform: scale(0.97); }
+    .icon-pill-btn.playing {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .eq-bars span {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: height 0.2s ease;
+    }
+    .playing .eq-bars span:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite; }
+    .playing .eq-bars span:nth-child(2) { animation: eqBounce 0.55s ease-in-out 0.15s infinite; }
+    .playing .eq-bars span:nth-child(3) { animation: eqBounce 0.65s ease-in-out 0.3s infinite; }
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    /* ===== Main Container ===== */
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 28px 20px 210px;
+    }
+
+    /* Hero Greeting Card */
+    .hero-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 26px 28px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+    .hero-copy h1 {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.32;
+      margin-bottom: 8px;
+    }
+    .hero-copy p {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 560px;
+    }
+    .hero-mascot-wrap {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hero-mascot {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      object-fit: cover;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 8px 22px rgba(49, 130, 246, 0.12);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hero-mascot:hover { transform: translateY(-4px) rotate(-2deg); }
+
+    /* Offline Notice Banner */
+    .mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      border-radius: var(--radius-lg);
+      background: #FFFFFF;
+      border: 1px solid rgba(49, 130, 246, 0.22);
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      margin-bottom: 20px;
+    }
+    .mode-banner.visible { display: flex; }
+    .mode-banner strong { color: var(--blue); }
+
+    /* Tab Panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeInPanel 0.24s ease; }
+    @keyframes fadeInPanel {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card Surface */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 24px 26px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .card-sub {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Input Controls */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .toss-input {
+      flex: 1;
+      min-height: 52px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #E5E8EB;
+      background: var(--bg-subtle);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .toss-input:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px var(--blue-ring);
+    }
+    .toss-input::placeholder { color: var(--ink-muted); font-weight: 400; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 52px;
+      padding: 0 22px;
+      border-radius: var(--radius-md);
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { background: #B0C4DE; cursor: not-allowed; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .btn-secondary:hover { background: #E5E8EB; }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    .btn-ghost-blue {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .btn-ghost-blue:hover { background: #D6E8FF; }
+
+    /* Sample Quick Chips */
+    .quick-samples {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .sample-chip {
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sample-chip:hover { background: var(--blue-soft); color: var(--blue); }
+
+    /* Switch Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      background: #D1D6DB;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .switch[aria-checked="true"] { background: var(--blue); }
+    .switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+    /* ===== Morpheme Dissection Stage ===== */
+    .legend-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .eojeol-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .eojeol-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      min-width: 150px;
+      flex: 1 1 190px;
+      animation: chipPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes chipPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .eojeol-surface {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .morph-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .morph-tile {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 8px 12px;
+      border-radius: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      text-align: left;
+      border: 1.5px solid transparent;
+    }
+    .morph-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 27, 55, 0.08);
+    }
+    .morph-tile.selected {
+      border-color: currentColor;
+      box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.14);
+    }
+    .morph-form {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .morph-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      opacity: 0.86;
+      margin-top: 3px;
+    }
+
+    /* Color Keys */
+    .ck-noun  { background: var(--chip-noun-bg);  color: var(--chip-noun-ink); }
+    .ck-josa  { background: var(--chip-josa-bg);  color: var(--chip-josa-ink); }
+    .ck-verb  { background: var(--chip-verb-bg);  color: var(--chip-verb-ink); }
+    .ck-ep    { background: var(--chip-ep-bg);    color: var(--chip-ep-ink); }
+    .ck-eomi  { background: var(--chip-eomi-bg);  color: var(--chip-eomi-ink); }
+    .ck-affix { background: var(--chip-affix-bg); color: var(--chip-affix-ink); }
+    .ck-mod   { background: var(--chip-mod-bg);   color: var(--chip-mod-ink); }
+    .ck-etc   { background: var(--chip-etc-bg);   color: var(--chip-etc-ink); }
+
+    /* Morpheme Detail Inspector Drawer */
+    .inspector-box {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      display: none;
+    }
+    .inspector-box.visible { display: block; animation: fadeInPanel 0.2s ease; }
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .inspector-form { font-size: 20px; font-weight: 800; }
+    .inspector-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .inspector-brief { font-size: 14.5px; color: var(--ink-primary); margin-bottom: 8px; }
+    .inspector-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+    .inspector-note-item {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* EP Sequence Banner (Week 4 Highlight) */
+    .ep-banner {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+      font-size: 13.5px;
+      display: none;
+    }
+    .ep-banner.visible { display: block; }
+    .ep-banner strong { font-weight: 700; }
+
+    /* ===== Practice Studio ===== */
+    .level-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .level-pill {
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .level-pill:hover { border-color: var(--blue); color: var(--blue); }
+    .level-pill.active {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+      box-shadow: 0 4px 12px rgba(49, 130, 246, 0.25);
+    }
+
+    .item-selector-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .item-dot-btn {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .item-dot-btn.active { background: var(--ink-primary); color: #FFFFFF; }
+    .item-dot-btn.solved { background: var(--success-soft); color: var(--success-ink); }
+
+    .prompt-sentence-box {
+      padding: 22px 24px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 16px;
+    }
+    .prompt-sentence {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+    .focus-tag-list { display: flex; gap: 6px; flex-wrap: wrap; }
+    .focus-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+    }
+
+    .helper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Result & Mascot Tutor Panel */
+    .result-box {
+      margin-top: 20px;
+      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border-hairline);
+      display: none;
+    }
+    .result-box.visible { display: block; animation: fadeInPanel 0.22s ease; }
+    .result-box.correct { background: var(--success-soft); border-color: rgba(0, 179, 126, 0.3); }
+    .result-box.wrong   { background: #FFFFFF; border-color: rgba(240, 68, 82, 0.26); }
+    .result-box.shake   { animation: gentleShake 0.36s ease; }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .result-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .result-box.correct .result-title { color: var(--success-ink); }
+    .result-box.wrong .result-title   { color: var(--error-ink); }
+
+    .diag-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .diag-pill {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--error-soft);
+      color: var(--error-ink);
+    }
+
+    /* Mascot Chat Dialogue */
+    .tutor-panel {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+    .tutor-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tutor-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+    }
+    .tutor-name { font-size: 15px; font-weight: 700; }
+    .tutor-role { font-size: 12.5px; color: var(--ink-muted); }
+
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .chat-bubble {
+      max-width: 86%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+    .chat-bubble.bot {
+      align-self: flex-start;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-top-left-radius: 4px;
+      color: var(--ink-primary);
+    }
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--blue);
+      color: #FFFFFF;
+      border-top-right-radius: 4px;
+    }
+    .tutor-footer-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Explanation Reveal Box */
+    .explanation-box {
+      margin-top: 14px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      display: none;
+    }
+    .explanation-box.visible { display: block; animation: fadeInPanel 0.2s ease; }
+    .answer-chain {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .answer-token {
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: var(--blue-soft);
+      color: var(--blue-hover);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* Wrong Notes Tab */
+    .note-card {
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .note-sentence { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .note-meta { font-size: 13px; color: var(--ink-secondary); display: flex; gap: 8px; flex-wrap: wrap; }
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--ink-muted);
+    }
+    .empty-state img {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Ambient Study Video Floating Mini-Player (Google Flow BGM) */
+    .ambient-dock {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      width: 224px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+      display: none;
+    }
+    .ambient-dock.visible { display: block; animation: fadeInPanel 0.25s ease; }
+    .ambient-dock video {
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      display: block;
+      background: #0F172A;
+    }
+    .ambient-dock-bar {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Academic Reference Accordion (NotebookLM) */
+    .ref-accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ref-item {
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      padding: 14px 18px;
+    }
+    .ref-item summary {
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ref-item summary::-webkit-details-marker { display: none; }
+    .ref-item summary::after {
+      content: "+";
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .ref-item[open] summary::after { content: "−"; color: var(--blue); }
+    .ref-body {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* ===== Criteria Verification Card (Analyzer Tab) ===== */
+    .verify-box {
+      margin-top: 18px;
+      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      background: #FFFFFF;
+      border: 1.5px solid rgba(49, 130, 246, 0.22);
+      box-shadow: 0 4px 16px rgba(49, 130, 246, 0.06);
+      display: none;
+    }
+    .verify-box.visible { display: block; animation: fadeInPanel 0.22s ease; }
+    .verify-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+    }
+    .verdict-match  { background: var(--success-soft); color: var(--success-ink); }
+    .verdict-diff   { background: var(--warn-soft);    color: var(--warn-ink); }
+    .verdict-debate { background: var(--blue-soft);    color: var(--blue-hover); }
+    .verdict-none   { background: var(--bg-canvas);    color: var(--ink-secondary); }
+    .diff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .diff-card {
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 13.5px;
+    }
+    .diff-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+      font-size: 13px;
+    }
+    .citation-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .citation-item {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .citation-title {
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 3px;
+    }
+
+    /* ===== Criteria Library Tab (NotebookLM + File Search DB) ===== */
+    .kb-select-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .toss-select {
+      flex: 1;
+      min-width: 220px;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #E5E8EB;
+      background: var(--bg-subtle);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .source-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .source-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .source-chip.pdf { background: var(--blue-soft); color: var(--blue-hover); border-color: transparent; }
+    .dropzone {
+      border: 2px dashed #CBD5E1;
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .dropzone-title { font-size: 15.5px; font-weight: 700; color: var(--ink-primary); margin-bottom: 4px; }
+    .dropzone-sub { font-size: 13px; color: var(--ink-muted); }
+    .kb-textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #E5E8EB;
+      background: var(--bg-subtle);
+      font-size: 14.5px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+    .kb-textarea:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px var(--blue-ring);
+    }
+    .doc-row {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .kb-status-msg {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+    }
+    .kb-status-msg.visible { display: block; }
+    .kb-status-msg.ok  { background: var(--success-soft); color: var(--success-ink); }
+    .kb-status-msg.err { background: var(--error-soft);   color: var(--error-ink); }
+    .kb-status-msg.info{ background: var(--blue-soft);    color: var(--blue-hover); }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Fixed Disclaimer Footer */
+    .app-footer {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 0 20px 44px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 680px) {
+      .hero-card { flex-direction: column-reverse; align-items: flex-start; padding: 20px; }
+      .hero-copy h1 { font-size: 21px; }
+      .hero-mascot { width: 76px; height: 76px; }
+      .input-row { flex-direction: column; }
+      .card { padding: 18px; }
+      .prompt-sentence { font-size: 20px; }
+      .topbar-inner { justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-avatar" src="assets/mascot.jpg" alt="형태소 스튜디오 마스코트 한이" />
+        <div>
+          <div class="brand-title">형태소 스튜디오</div>
+        </div>
+        <span id="engine-status" class="status-pill" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="engine-status-text">연결 확인 중</span>
+        </span>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="주요 기능 메뉴">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="analyzer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          자유 분석기
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="practice">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          단계별 연습장
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="notes">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          오답 노트
+          <span id="wrong-count-badge" class="badge-count" style="display:none">0</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="library">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          기준 자료실
+          <span id="kb-count-badge" class="badge-count" style="display:none;background:var(--blue-soft);color:var(--blue-hover);">0</span>
+        </button>
+      </nav>
+
+      <div class="audio-controls">
+        <button id="bgm-toggle" class="icon-pill-btn" aria-label="배경 음악 재생 또는 정지" title="집중용 로파이 BGM 켜기/끄기">
+          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span id="bgm-label">BGM 켜기</span>
+        </button>
+        <button id="sfx-toggle" class="icon-pill-btn playing" aria-label="효과음 켜기 또는 끄기" title="효과음 켜기/끄기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Greeting -->
+    <section class="hero-card">
+      <div class="hero-copy">
+        <h1>문장을 넣으면 학교문법 기준으로<br />형태소를 깔끔하게 쪼개드려요</h1>
+        <p>Kiwi 형태소 분석 엔진과 국어학 수업 기준을 결합해 실시간 분석부터 오답 유형 자동 진단, 정답 누설 없는 질문형 힌트까지 한곳에서 연습하세요.</p>
+      </div>
+      <div class="hero-mascot-wrap">
+        <img class="hero-mascot" src="assets/mascot.jpg" alt="국문과 마스코트 한이" />
+      </div>
+    </section>
+
+    <!-- Offline HTML Mode Notice -->
+    <div id="offline-banner" class="mode-banner" role="status">
+      <div>
+        <strong>오프라인 HTML 모드</strong>로 열렸어요. 내장 문항 연습·오답 진단·오답 노트·사운드는 바로 작동하며, <code>run_app.bat</code>을 실행하면 실시간 <strong>Kiwi 자유 문장 분석</strong>과 <strong>Gemini AI 힌트</strong>까지 활성화됩니다.
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: 자유 형태소 분석기 ==================== -->
+    <section id="panel-analyzer" class="tab-panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">자유 문장 형태소 분석기</h2>
+            <p class="card-sub">아무 한국어 문장이나 입력하면 어절별 형태소와 학교문법 품사를 바로 보여 드려요.</p>
+          </div>
+          <label class="toggle-row" for="split-ep-toggle">
+            <span>현재시제 '-는-/-ㄴ-' 분리</span>
+            <button id="split-ep-toggle" class="switch" role="switch" aria-checked="false" aria-label="현재시제 선어말어미 분리 옵션"></button>
+          </label>
+        </div>
+
+        <div class="input-row">
+          <input id="analyze-input" class="toss-input" type="text" placeholder="예: 선생님은 빨간 넥타이를 매시었다." value="선생님은 빨간 넥타이를 매시었다." aria-label="분석할 한국어 문장 입력" />
+          <button id="analyze-btn" class="btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            분석하기
+          </button>
+        </div>
+
+        <div class="quick-samples" aria-label="추천 예시 문장">
+          <button class="sample-chip" data-sample="선생님은 빨간 넥타이를 매시었다.">선생님은 빨간 넥타이를 매시었다.</button>
+          <button class="sample-chip" data-sample="할아버지께서 그 일을 하시었겠더구나.">할아버지께서 그 일을 하시었겠더구나.</button>
+          <button class="sample-chip" data-sample="아버지가 방에 들어가신다.">아버지가 방에 들어가신다.</button>
+          <button class="sample-chip" data-sample="물이 얕아 건너기가 쉬워.">물이 얕아 건너기가 쉬워.</button>
+          <button class="sample-chip" data-sample="비가 와서 우산이 잘 팔렸다.">비가 와서 우산이 잘 팔렸다.</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">분석 결과</h3>
+            <p id="analyze-summary" class="card-sub">형태소 블록을 클릭하면 학교문법 정의와 학설 메모를 확인할 수 있어요.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="verify-criteria-btn" class="btn-ghost-blue">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+              내 기준 문서로 검증
+            </button>
+            <button id="copy-morphemes-btn" class="btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              형태소열 복사
+            </button>
+          </div>
+        </div>
+
+        <div class="legend-bar" aria-label="품사 색상 안내">
+          <span class="legend-item ck-noun"><span class="legend-dot"></span>체언</span>
+          <span class="legend-item ck-josa"><span class="legend-dot"></span>관계언(조사)</span>
+          <span class="legend-item ck-verb"><span class="legend-dot"></span>용언 어간</span>
+          <span class="legend-item ck-ep"><span class="legend-dot"></span>선어말어미</span>
+          <span class="legend-item ck-eomi"><span class="legend-dot"></span>어말어미</span>
+          <span class="legend-item ck-affix"><span class="legend-dot"></span>접사·어근</span>
+          <span class="legend-item ck-mod"><span class="legend-dot"></span>수식·독립언</span>
+        </div>
+
+        <div id="eojeol-grid" class="eojeol-grid" aria-live="polite"></div>
+
+        <div id="ep-banner" class="ep-banner"></div>
+
+        <div id="inspector-box" class="inspector-box" aria-live="polite">
+          <div class="inspector-head">
+            <span id="insp-form" class="inspector-form"></span>
+            <span id="insp-school" class="inspector-pill"></span>
+            <span id="insp-kiwi" class="status-pill"></span>
+          </div>
+          <p id="insp-brief" class="inspector-brief"></p>
+          <div id="insp-notes" class="inspector-notes"></div>
+        </div>
+
+        <!-- Criteria Document Verification Result -->
+        <div id="verify-box" class="verify-box" aria-live="polite">
+          <div class="verify-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="verify-verdict" class="verdict-badge verdict-debate">기준 문서 검증</span>
+              <span id="verify-meta" class="status-pill"></span>
+            </div>
+            <button id="verify-goto-kb-btn" class="btn-secondary" style="min-height:34px;padding:0 12px;font-size:12.5px;">기준 자료 관리</button>
+          </div>
+          <p id="verify-summary" style="font-size:14.5px;color:var(--ink-primary);line-height:1.6;"></p>
+          <div id="verify-morphemes-wrap" style="margin-top:12px;display:none;">
+            <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);margin-bottom:6px;">기준 문서 관점 형태소 분석안</div>
+            <div id="verify-morphemes" class="answer-chain" style="margin:0;"></div>
+          </div>
+          <div id="verify-diffs" class="diff-list"></div>
+          <p id="verify-tip" style="font-size:13.5px;color:var(--blue-hover);font-weight:600;margin-top:8px;"></p>
+          <div id="verify-citations" class="citation-list"></div>
+        </div>
+      </div>
+
+      <!-- NotebookLM Academic Reference Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">국어학 참고 기준 · 문헌 노트</h3>
+            <p class="card-sub">NotebookLM에 수록된 표준국어대사전·어문 규범·국어학 논문(김철희 외 2021, 박재희 2024, 임홍빈)의 핵심 기준을 반영했어요.</p>
+          </div>
+          <span class="status-pill">NotebookLM 5종 반영</span>
+        </div>
+        <div class="ref-accordion">
+          <details class="ref-item">
+            <summary>선어말어미 배열 순서 및 보조어간론 쟁점 (임홍빈 · 한국민족문화대백과)</summary>
+            <div class="ref-body">
+              현대국어 선어말어미는 어간 뒤에서 <strong>주체높임(-으시-) → 시제/상(-았/었-) → 추측/양태(-겠-) → 공손/겸양(-사옵-/-옵-) → 회상(-더-)</strong> 순서로 결합합니다. 피동·사동 접미사(-이-/-히-/-리-/-기-)는 어휘적 파생 요소이므로 선어말어미보다 앞선 어간 내부에 놓이며 현행 학교문법에서는 선어말어미와 구분합니다.
+            </div>
+          </details>
+          <details class="ref-item">
+            <summary>기존 형태소 분석기의 교육적 한계 (김철희 외 2021, 『새국어교육』 129)</summary>
+            <div class="ref-body">
+              세종 태그 기반 분석기는 선어말어미(EP)·종결어미(EF)·연결어미(EC)를 단일 태그로 단순화해 교육 진단에 한계가 있으며, 대학생 텍스트 200편 검증에서 전체 정확도 약 89.9% 중 <strong>연결어미(25.16%)와 보조용언(15.6%)</strong>에 오류의 40% 이상이 집중되었습니다. 형태소 스튜디오는 Kiwi 분석 위에 <strong>학교문법 세부 매핑·보정 계층</strong>을 얹어 이 한계를 보완합니다.
+            </div>
+          </details>
+          <details class="ref-item">
+            <summary>학교문법 어미 체계 재고와 학설 차이 (박재희 2024, 『어문연구』 120)</summary>
+            <div class="ref-body">
+              현행 학교문법은 실현 위치·종결 여부·문법 기능 기준이 혼재되어 있고 중간 범주(어말어미/비종결어미)가 불필요하다는 비판이 제기됩니다. 박재희(2024)는 수의적·중첩적인 선어말어미를 체계에서 제외하고, <strong>선어말어미와의 공기 여부</strong>를 단일 기준으로 한 연속체(부사형—연결—관형·명사형—종결)를 대안으로 제안했습니다. 본 도구는 수업·학교문법 기준을 기본으로 하되 학설 쟁점을 함께 안내합니다.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 단계별 연습장 ==================== -->
+    <section id="panel-practice" class="tab-panel" role="tabpanel">
+      <div class="level-pills" id="level-pills" aria-label="난이도 단계 선택"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="level-heading" class="card-title">1단계 · 체언·조사와 기본 활용</h2>
+            <p id="level-subtitle" class="card-sub">문장을 형태소 단위로 나누어 슬래시(/)로 구분해 적어 보세요.</p>
+          </div>
+          <span id="practice-progress" class="status-pill live">해결 0 / 0</span>
+        </div>
+
+        <div id="item-selector" class="item-selector-row" aria-label="문항 번호 선택"></div>
+
+        <div class="prompt-sentence-box">
+          <div id="practice-sentence" class="prompt-sentence"></div>
+          <div id="practice-tags" class="focus-tag-list"></div>
+        </div>
+
+        <div class="input-row">
+          <input id="student-input" class="toss-input" type="text" placeholder="예: 아버지 / 가 / 방 / 에 / 들어가 / 시 / ㄴ다" aria-label="형태소 분리 답안 입력" />
+          <button id="grade-btn" class="btn-primary">채점하기</button>
+        </div>
+
+        <div class="helper-bar">
+          <span>구분 기호는 <code>/</code>, <code>+</code>, <code>|</code> 모두 사용할 수 있어요. 원형 복원이 필요한 어간·어미는 기본형으로 적어 주세요.</span>
+          <button id="insert-slash-btn" class="btn-secondary" style="min-height:34px;padding:0 12px;font-size:13px;">어절 띄어쓰기를 / 로 채우기</button>
+        </div>
+
+        <!-- Grading Result & Mascot Tutor -->
+        <div id="result-box" class="result-box" aria-live="polite">
+          <div class="result-header">
+            <div id="result-title" class="result-title"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="reveal-exp-btn" class="btn-ghost-blue">해설 열기</button>
+              <button id="next-item-btn" class="btn-secondary">다음 문항</button>
+            </div>
+          </div>
+
+          <p id="result-feedback" style="font-size:14.5px;color:var(--ink-secondary);margin-bottom:10px;"></p>
+          <div id="diag-pills" class="diag-pills"></div>
+
+          <!-- Mascot Hint Chat -->
+          <div id="tutor-panel" class="tutor-panel" style="display:none;">
+            <div class="tutor-header">
+              <img class="tutor-avatar" src="assets/mascot.jpg" alt="마스코트 한이" />
+              <div>
+                <div class="tutor-name">국문학자 마스코트 '한이' <span id="tutor-mode-badge" class="status-pill" style="margin-left:6px;">질문형 힌트</span></div>
+                <div class="tutor-role">정답을 직접 말하지 않고 스스로 찾도록 질문으로 도와드려요 (최대 3회)</div>
+              </div>
+            </div>
+
+            <div id="chat-log" class="chat-log"></div>
+
+            <div class="input-row">
+              <input id="chat-input" class="toss-input" style="min-height:44px;font-size:14.5px;" type="text" placeholder="헷갈리는 점이나 내 생각을 말해 보세요..." aria-label="마스코트에게 질문하기" />
+              <button id="chat-send-btn" class="btn-primary" style="min-height:44px;padding:0 18px;font-size:14px;">보내기</button>
+            </div>
+            <p class="tutor-footer-note">AI는 질문만 해요. 정확한 문법 근거는 [해설 열기]에서 확인하세요. 채점은 AI가 하지 않아요.</p>
+          </div>
+
+          <!-- Explanation Box -->
+          <div id="explanation-box" class="explanation-box">
+            <div style="font-size:14px;font-weight:700;color:var(--ink-primary);">승인된 정답 형태소 분석</div>
+            <div id="answer-chain" class="answer-chain"></div>
+            <p id="explanation-text" style="font-size:14.5px;color:var(--ink-secondary);margin-bottom:8px;"></p>
+            <p id="explanation-ref" style="font-size:12.5px;color:var(--ink-muted);"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 오답 노트 ==================== -->
+    <section id="panel-notes" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">틀린 문제 자동 오답 노트</h2>
+            <p class="card-sub">연습장에서 틀린 문항과 오답 유형이 브라우저에 자동 저장돼요. 다시 풀어 해결해 보세요.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="export-notes-btn" class="btn-secondary">마크다운 내보내기</button>
+            <button id="clear-notes-btn" class="btn-secondary" style="color:var(--error-ink);">기록 비우기</button>
+          </div>
+        </div>
+
+        <div id="notes-filter-bar" class="quick-samples" style="margin-top:0;margin-bottom:16px;"></div>
+        <div id="notes-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 분석 기준 자료실 (NotebookLM + File Search DB) ==================== -->
+    <section id="panel-library" class="tab-panel" role="tabpanel">
+      <!-- Card 1: Google NotebookLM MCP Sync Status -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">내 Google NotebookLM 연결</h2>
+            <p class="card-sub">인증된 계정의 NotebookLM 노트북과 동기화하여 분석 기준 파일을 함께 관리해요.</p>
+          </div>
+          <span id="nb-mcp-badge" class="status-pill">연결 확인 중</span>
+        </div>
+
+        <div class="kb-select-row">
+          <select id="nb-select" class="toss-select" aria-label="동기화할 NotebookLM 노트북 선택"></select>
+          <a id="nb-open-link" class="btn-ghost-blue" href="https://notebook.google.com" target="_blank" rel="noopener" style="text-decoration:none;">NotebookLM 열기</a>
+          <button id="nb-refresh-btn" class="btn-secondary">새로고침</button>
+        </div>
+
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--ink-secondary);">선택한 노트북의 현재 소스 (<span id="nb-source-count">0</span>개)</div>
+          <div id="nb-source-list" class="source-chip-grid"></div>
+        </div>
+      </div>
+
+      <!-- Card 2: Upload Criteria Files -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">형태소 분석 기준 파일 올리기</h2>
+            <p class="card-sub">여기에 올린 교재 PDF·논문·기준표가 자유 분석기의 「내 기준 문서로 검증」 표본으로 바로 쓰여요.</p>
+          </div>
+          <label class="toggle-row" for="sync-nb-toggle">
+            <span>NotebookLM에도 동시 저장</span>
+            <button id="sync-nb-toggle" class="switch" role="switch" aria-checked="true" aria-label="NotebookLM 동시 업로드 여부"></button>
+          </label>
+        </div>
+
+        <div id="kb-dropzone" class="dropzone" tabindex="0" role="button" aria-label="분석 기준 파일 업로드 영역">
+          <input id="kb-file-input" type="file" accept=".pdf,.txt,.md,.docx" style="display:none;" />
+          <div class="dropzone-title">클릭하거나 파일을 이곳에 끌어다 놓으세요</div>
+          <div class="dropzone-sub">PDF, TXT, MD, DOCX 지원 · 올리면 분석 기준 DB에 자동 색인 + NotebookLM 동기화(4MB 이하)</div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center;">
+          <button id="kb-import-local-btn" class="btn-ghost-blue">4막_자료 논문 PDF 2편 바로 불러오기</button>
+          <span id="kb-local-hint" style="font-size:13px;color:var(--ink-muted);"></span>
+        </div>
+
+        <details class="ref-item" style="margin-top:16px;">
+          <summary>또는 분석 기준을 텍스트로 직접 입력해서 추가하기</summary>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">
+            <input id="kb-text-title" class="toss-input" style="min-height:44px;font-size:14.5px;" type="text" placeholder="기준 문서 제목 (예: 국어학 Week4 선어말어미 분석 기준)" />
+            <textarea id="kb-text-content" class="kb-textarea" placeholder="수업 교재나 교수님 기준을 붙여 넣으세요. (예: 선어말어미 '-시-', '-었-', '-겠-'은 반드시 어간·어말어미와 분리하고, '매시었다'는 '매 / 시 / 었 / 다'로 분석한다.)"></textarea>
+            <div style="display:flex;justify-content:flex-end;">
+              <button id="kb-text-submit-btn" class="btn-primary" style="min-height:44px;">기준 DB + NotebookLM에 저장</button>
+            </div>
+          </div>
+        </details>
+
+        <div id="kb-status-msg" class="kb-status-msg" role="status"></div>
+      </div>
+
+      <!-- Card 3: Active Indexed Criteria Docs -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">형태소 분석 기준 DB 등록 문서</h2>
+            <p class="card-sub">현재 자유 분석기 교차검증에 실제로 참조되는 파일 목록이에요.</p>
+          </div>
+          <button id="kb-test-analyze-btn" class="btn-ghost-blue">자유 분석기에서 검증해 보기</button>
+        </div>
+        <div id="kb-doc-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    형태소 스튜디오 (MorphStudio) · bab2min/kiwi(kiwipiepy) + 학교문법 변환 계층 · 채점은 코드가, 힌트는 마스코트 AI가 담당합니다.
+  </footer>
+
+  <!-- Google Flow Ambient Study Video BGM Dock -->
+  <aside id="ambient-dock" class="ambient-dock" aria-label="집중용 Google Flow 영상 BGM 플레이어">
+    <video id="bgm-video" src="assets/bgm.mp4" loop playsinline preload="auto"></video>
+    <div class="ambient-dock-bar">
+      <span>Flow 집중 Lo-Fi BGM</span>
+      <button id="dock-hide-btn" class="btn-secondary" style="min-height:28px;padding:0 10px;font-size:12px;">영상 숨기기</button>
+    </div>
+  </aside>
+
+  <script>
+    /* =========================================================================
+       1. Embedded Offline Fallback Dataset (HTML 단독 실행 시에도 즉시 동작)
+       ========================================================================= */
+    const FALLBACK_DATA = {
+      levels: [
+        { level: 1, title: "체언·조사와 기본 활용", subtitle: "명사+조사, 동사 어간+어말어미 경계 익히기" },
+        { level: 2, title: "선어말어미 집중 분석", subtitle: "높임(-시-)·시제(-었-/-겠-) 분리와 결합 순서" },
+        { level: 3, title: "파생·접사·의존명사", subtitle: "어근과 접사(-적/-님), 의존명사(것/수) 구별" },
+        { level: 4, title: "불규칙 활용과 축약", subtitle: "표층 표기에서 원래 어간·어미(기저형) 복원하기" }
+      ],
+      items: [
+        {
+          id: "L1-001", level: 1, text: "학생이 도서관에서 책을 읽는다.",
+          accepted_analyses: [["학생","이","도서관","에서","책","을","읽","는다"],["학생","이","도서관","에서","책","을","읽","는","다"]],
+          focus_tags: ["체언+조사", "어간+어미"],
+          explanation: "체언('학생', '도서관', '책') 뒤에 붙은 격조사('이', '에서', '을')를 각각 분리하고, 동사 '읽는다'는 어간 '읽-'과 어미 '-는다'(또는 현재 시제 선어말어미 '-는-' + 종결어미 '-다')로 나눕니다.",
+          source_ref: "국어학 기초 연습 문항",
+          custom_patterns: [{ id: "P-JOSA-01", type: "조사 미분리", match_token: "도서관에서", hint_ok: ["「도서관」만 있을 때와 「도서관에서」일 때 어떤 문법적 의미가 더해졌나요?"] }]
+        },
+        {
+          id: "L2-001", level: 2, text: "아버지가 방에 들어가신다.",
+          accepted_analyses: [["아버지","가","방","에","들어가","시","ㄴ다"],["아버지","가","방","에","들어가","시","ㄴ","다"],["아버지","가","방","에","들","어","가","시","ㄴ다"]],
+          focus_tags: ["선어말어미(주체높임)", "부사격조사"],
+          explanation: "수업 Week4 기준에 따라 주체높임 선어말어미 '–시–'는 동사 어간 '들어가-'와 어말어미 '-ㄴ다' 사이에서 독립된 형태소로 분리합니다.",
+          source_ref: "수업 Week4.pdf (분리적 선어말어미 '–시–')",
+          custom_patterns: [
+            { id: "EP-si-merge", type: "선어말어미 미분리", match_token: "들어가시", hint_ok: ["「들어간다」와 「들어가신다」를 비교하면 무엇이 더해졌나요?", "더해진 높임 요소를 어간과 따로 떼어 볼 수 있을까요?"] },
+            { id: "EP-josa-merge", type: "조사 미분리", match_token: "방에", hint_ok: ["「방」만 있을 때와 「방에」일 때 무엇이 달라지나요?"] }
+          ]
+        },
+        {
+          id: "L2-002", level: 2, text: "선생님은 빨간 넥타이를 매시었다.",
+          accepted_analyses: [["선생","님","은","빨갛","ㄴ","넥타이","를","매","시","었","다"],["선생님","은","빨갛","ㄴ","넥타이","를","매","시","었","다"],["선생님","은","빨간","넥타이","를","매","시","었","다"]],
+          focus_tags: ["선어말어미 결합 순서", "주체높임+과거시제"],
+          explanation: "수업 Week4.pdf 실제 예문입니다. '매시었다'는 어간 '매-' 뒤에 분리적 선어말어미가 [1 주체높임 '–시–' → 2 시제 '–었–'] 순서로 결합하고 종결어미 '-다'가 붙은 구조입니다.",
+          source_ref: "수업 Week4.pdf 원문 예문",
+          custom_patterns: [{ id: "EP-order-merge", type: "선어말어미 미분리", match_token: "매시었", hint_ok: ["「매다」와 「매시었다」를 비교하면 높임과 과거 시제 요소가 몇 개 들어 있나요?"] }]
+        },
+        {
+          id: "L2-003", level: 2, text: "친구가 책을 읽었다.",
+          accepted_analyses: [["친구","가","책","을","읽","었","다"]],
+          focus_tags: ["선어말어미(과거 시제)"],
+          explanation: "'읽었다'는 동사 어간 '읽-' + 과거 시제 선어말어미 '–었–' + 종결어미 '-다'로 분석합니다.",
+          source_ref: "수업 Week4.pdf (시제 선어말어미 '–었–')",
+          custom_patterns: [{ id: "EP-eot-merge", type: "선어말어미 미분리", match_token: "읽었", hint_ok: ["「읽는다」와 「읽었다」를 비교하면 시제 면에서 무엇이 달라졌나요?"] }]
+        },
+        {
+          id: "L3-001", level: 3, text: "그것은 매우 과학적인 설명이다.",
+          accepted_analyses: [["그것","은","매우","과학","적","이","ㄴ","설명","이","다"],["그","것","은","매우","과학","적","이","ㄴ","설명","이","다"]],
+          focus_tags: ["접사 '-적'", "서술격조사 '이다'"],
+          explanation: "'과학적인'은 명사 '과학' + 접미사 '-적' + 서술격조사 '이-' + 관형사형 전성어미 '-ㄴ'으로 분석합니다.",
+          source_ref: "국어문법 자주 틀리는 유형",
+          custom_patterns: [{ id: "AFFIX-jeok-merge", type: "접사·어근 미분리", match_token: "과학적", hint_ok: ["「과학」 뒤에 성질을 뜻하는 접미사가 붙어 있어요. 「역사적」과 공통으로 붙는 부분은 무엇인가요?"] }]
+        },
+        {
+          id: "L4-001", level: 4, text: "어제 공원을 천천히 걸었다.",
+          accepted_analyses: [["어제","공원","을","천천히","걷","었","다"]],
+          focus_tags: ["ㄷ 불규칙 활용 원형 복원"],
+          explanation: "'걸었다'의 동사 어간은 ㄷ 불규칙 활용의 기본형 '걷-'입니다. 형태소 분석 시 기저형 '걷 / 었 / 다'로 복원합니다.",
+          source_ref: "수업 Week4.pdf (불규칙 활용)",
+          custom_patterns: [{ id: "IRR-d-miss", type: "ㄷ 불규칙 원형 미복원", match_token: "걸", hint_ok: ["「걸었다」의 기본형(사전 표제어)은 「걸다」일까요, 「걷다」일까요?"] }]
+        },
+        {
+          id: "L4-002", level: 4, text: "할머니께서 시장에 가셨다.",
+          accepted_analyses: [["할머니","께서","시장","에","가","시","었","다"]],
+          focus_tags: ["모음 축약 원형 복원", "선어말어미 연쇄"],
+          explanation: "'가셨다'는 '가- + -시- + -었- + -다'에서 '시+었'이 '셨'으로 축약된 형태이므로 원형으로 복원해 적습니다.",
+          source_ref: "수업 Week4.pdf (선어말어미 결합 순서)",
+          custom_patterns: [{ id: "CONTRACT-syeot", type: "축약 선어말어미 미복원", match_token: "셨", hint_ok: ["「가셨다」의 「셨」은 높임과 과거 시제 두 의미가 줄어든 형태예요. 풀어서 적어 볼까요?"] }]
+        }
+      ],
+      preanalyzed: {
+        "선생님은 빨간 넥타이를 매시었다.": {
+          text: "선생님은 빨간 넥타이를 매시었다.",
+          content_forms: ["선생님","은","빨갛","ㄴ","넥타이","를","매","시","었","다"],
+          summary: { "체언": 2, "관계언": 2, "용언": 2, "어미": 4 },
+          ep_sequences: [{ eojeol: "매시었다.", ep_chain: [{ form: "시", minor: "선어말어미(주체높임)", order: 1 }, { form: "었", minor: "선어말어미(과거 시제)", order: 2 }] }],
+          eojeols: [
+            { surface: "선생님은", morphemes: [{ form: "선생님", kiwi_tag: "NNG", school_major: "체언", school_minor: "일반명사", color_key: "noun", brief: "구체적 대상을 가리키는 명사 ('선생'+'-님' 파생 분석도 가능)", notes: [] }, { form: "은", kiwi_tag: "JX", school_major: "관계언", school_minor: "보조사", color_key: "josa", brief: "화제·대조를 나타내는 보조사", notes: [] }] },
+            { surface: "빨간", morphemes: [{ form: "빨갛", kiwi_tag: "VA-I", school_major: "용언", school_minor: "형용사 어간(불규칙)", color_key: "verb", brief: "ㅎ 불규칙 활용 형용사 어간 원형 복원", notes: [] }, { form: "ㄴ", kiwi_tag: "ETM", school_major: "어미", school_minor: "관형사형 전성어미", color_key: "eomi", brief: "체언을 꾸미게 하는 전성어미", notes: [] }] },
+            { surface: "넥타이를", morphemes: [{ form: "넥타이", kiwi_tag: "NNG", school_major: "체언", school_minor: "일반명사", color_key: "noun", brief: "일반명사", notes: [] }, { form: "를", kiwi_tag: "JKO", school_major: "관계언", school_minor: "목적격조사", color_key: "josa", brief: "목적어 자격을 부여하는 조사", notes: [] }] },
+            { surface: "매시었다.", morphemes: [{ form: "매", kiwi_tag: "VV", school_major: "용언", school_minor: "동사 어간", color_key: "verb", brief: "동사 어간", notes: [] }, { form: "시", kiwi_tag: "EP", school_major: "어미", school_minor: "선어말어미(주체높임)", color_key: "ep", brief: "주체높임 분리적 선어말어미", notes: ["수업 Week4 기준: 주체높임 '–시–' (결합 순서 1)"] }, { form: "었", kiwi_tag: "EP", school_major: "어미", school_minor: "선어말어미(과거 시제)", color_key: "ep", brief: "과거 시제 분리적 선어말어미", notes: ["수업 Week4 기준: 과거 시제 '–었–' (결합 순서 2)"] }, { form: "다", kiwi_tag: "EF", school_major: "어미", school_minor: "종결어미(어말어미)", color_key: "eomi", brief: "평서형 종결어미", notes: [] }] }
+          ]
+        },
+        "아버지가 방에 들어가신다.": {
+          text: "아버지가 방에 들어가신다.",
+          content_forms: ["아버지","가","방","에","들어가","시","ㄴ다"],
+          summary: { "체언": 2, "관계언": 2, "용언": 1, "어미": 2 },
+          ep_sequences: [{ eojeol: "들어가신다.", ep_chain: [{ form: "시", minor: "선어말어미(주체높임)", order: 1 }] }],
+          eojeols: [
+            { surface: "아버지가", morphemes: [{ form: "아버지", kiwi_tag: "NNG", school_major: "체언", school_minor: "일반명사", color_key: "noun", brief: "일반명사", notes: [] }, { form: "가", kiwi_tag: "JKS", school_major: "관계언", school_minor: "주격조사", color_key: "josa", brief: "주어 자격 조사", notes: [] }] },
+            { surface: "방에", morphemes: [{ form: "방", kiwi_tag: "NNG", school_major: "체언", school_minor: "일반명사", color_key: "noun", brief: "일반명사", notes: [] }, { form: "에", kiwi_tag: "JKB", school_major: "관계언", school_minor: "부사격조사", color_key: "josa", brief: "처소·방향 부사격조사", notes: [] }] },
+            { surface: "들어가신다.", morphemes: [{ form: "들어가", kiwi_tag: "VV", school_major: "용언", school_minor: "동사 어간", color_key: "verb", brief: "동사 어간", notes: ["합성동사 '들어가-'는 '들- + -어 + 가-'로도 분석 가능"] }, { form: "시", kiwi_tag: "EP", school_major: "어미", school_minor: "선어말어미(주체높임)", color_key: "ep", brief: "주체높임 선어말어미", notes: ["수업 Week4 기준: 주체높임 '–시–' (결합 순서 1)"] }, { form: "ㄴ다", kiwi_tag: "EF", school_major: "어미", school_minor: "종결어미(어말어미)", color_key: "eomi", brief: "현재 평서 종결어미", notes: ["'-ㄴ-' + '-다' 분리 분석도 복수 허용"] }] }
+          ]
+        }
+      }
+    };
+
+    /* =========================================================================
+       2. Sound Engine (Google Flow BGM + Refined Web Audio Rhodes Lo-Fi Fallback)
+       ========================================================================= */
+    class StudioAudio {
+      constructor() {
+        this.ctx = null;
+        this.sfxEnabled = true;
+        this.bgmPlaying = false;
+        this.bgmFileUrl = "assets/bgm.mp4";
+        this.loopTimer = null;
+        this.step = 0;
+        this.videoEl = document.getElementById("bgm-video");
+        this.dockEl = document.getElementById("ambient-dock");
+        this.dockHiddenByUser = false;
+      }
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+      }
+
+      playClick() {
+        if (!this.sfxEnabled) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, t);
+        osc.frequency.exponentialRampToValueAtTime(340, t + 0.045);
+        gain.gain.setValueAtTime(0.055, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.055);
+      }
+
+      playSuccess() {
+        if (!this.sfxEnabled) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.075;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.08, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        });
+      }
+
+      playSoftError() {
+        if (!this.sfxEnabled) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        [293.66, 246.94].forEach((freq, i) => {
+          const st = t + i * 0.1;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, st);
+          gain.gain.setValueAtTime(0.06, st);
+          gain.gain.exponentialRampToValueAtTime(0.001, st + 0.16);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(st);
+          osc.stop(st + 0.18);
+        });
+      }
+
+      playRhodesChord(freqs, duration = 2.1) {
+        if (!this.ctx || !this.bgmPlaying) return;
+        const t = this.ctx.currentTime;
+        const master = this.ctx.createGain();
+        master.gain.setValueAtTime(0.001, t);
+        master.gain.linearRampToValueAtTime(0.045, t + 0.08);
+        master.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1150, t);
+        filter.connect(master).connect(this.ctx.destination);
+
+        freqs.forEach((f) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, t);
+          osc.connect(filter);
+          osc.start(t);
+          osc.stop(t + duration + 0.05);
+        });
+      }
+
+      toggleBgm() {
+        const btn = document.getElementById("bgm-toggle");
+        const label = document.getElementById("bgm-label");
+
+        if (this.bgmPlaying) {
+          this.bgmPlaying = false;
+          if (this.loopTimer) clearInterval(this.loopTimer);
+          if (this.videoEl) this.videoEl.pause();
+          if (this.dockEl) this.dockEl.classList.remove("visible");
+          btn.classList.remove("playing");
+          label.textContent = "BGM 켜기";
+          return;
+        }
+
+        this.bgmPlaying = true;
+        btn.classList.add("playing");
+        label.textContent = "Flow BGM 재생 중";
+
+        if (this.bgmFileUrl && this.videoEl) {
+          if (!this.videoEl.src.endsWith(this.bgmFileUrl)) {
+            this.videoEl.src = this.bgmFileUrl;
+          }
+          this.videoEl.volume = 0.45;
+          this.videoEl.muted = false;
+          if (!this.dockHiddenByUser && this.dockEl) this.dockEl.classList.add("visible");
+          this.videoEl.play().catch(() => {
+            if (this.dockEl) this.dockEl.classList.remove("visible");
+            label.textContent = "BGM 재생 중";
+            this._startSynthBgm();
+          });
+        } else {
+          this._startSynthBgm();
+        }
+      }
+
+      _startSynthBgm() {
+        this.ensureCtx();
+        // Warm modern Korean cafe lo-fi jazz chord progression (Fmaj7 - Em7 - Dm7 - Cmaj7)
+        const chords = [
+          [174.61, 220.00, 261.63, 329.63],
+          [164.81, 196.00, 246.94, 293.66],
+          [146.83, 174.61, 220.00, 261.63],
+          [130.81, 196.00, 246.94, 329.63],
+        ];
+        const playNext = () => {
+          if (!this.bgmPlaying) return;
+          this.playRhodesChord(chords[this.step % chords.length], 2.3);
+          this.step++;
+        };
+        playNext();
+        this.loopTimer = setInterval(playNext, 2400);
+      }
+    }
+
+    const audio = new StudioAudio();
+
+    /* =========================================================================
+       3. Subtle Toss-Blue Confetti Celebration
+       ========================================================================= */
+    function launchConfetti() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#3182F6", "#00B37E", "#F59E0B", "#8B5CF6", "#FF8A8A"];
+      const parts = Array.from({ length: 48 }, () => ({
+        x: canvas.width * (0.35 + Math.random() * 0.3),
+        y: canvas.height * 0.42,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 10 - 3,
+        size: 5 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.25,
+        alpha: 1,
+      }));
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.34;
+          p.rot += p.vrot;
+          p.alpha -= 0.016;
+          if (p.alpha > 0) {
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+        frame++;
+        if (frame < 72) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* =========================================================================
+       4. App State & API Layer
+       ========================================================================= */
+    const state = {
+      serverLive: false,
+      staticBundle: null,
+      apiBase: window.location.protocol.startsWith("http") ? "" : "http://127.0.0.1:8000",
+      geminiLive: false,
+      splitPresentEp: false,
+      lastAnalysis: null,
+      levels: [],
+      items: [],
+      currentLevel: 2,
+      currentItemId: null,
+      solvedIds: new Set(JSON.parse(localStorage.getItem("ms_solved_ids") || "[]")),
+      wrongNotes: JSON.parse(localStorage.getItem("ms_wrong_notes") || "[]"),
+      notesFilter: "ALL",
+      lastGrade: null,
+      lastStudentRaw: "",
+      chatHistory: [],
+      chatTurns: 0,
+    };
+
+    async function checkBackend() {
+      const statusEl = document.getElementById("engine-status");
+      const statusText = document.getElementById("engine-status-text");
+      const banner = document.getElementById("offline-banner");
+      try {
+        const res = await fetch(`${state.apiBase}/api/health`, { signal: AbortSignal.timeout(1800) });
+        if (!res.ok) throw new Error("not ok");
+        const data = await res.json();
+        state.serverLive = true;
+        state.geminiLive = Boolean(data.gemini_configured);
+        if (data.bgm_file) audio.bgmFileUrl = `${state.apiBase}${data.bgm_file}`;
+        statusEl.classList.add("live");
+        statusText.textContent = state.geminiLive ? "Kiwi + Gemini 연결됨" : "Kiwi 실시간 연결됨";
+        banner.classList.remove("visible");
+      } catch {
+        state.serverLive = false;
+        try {
+          const sb = await fetch("data/static_bundle.json");
+          if (sb.ok) state.staticBundle = await sb.json();
+        } catch { /* fallback inline */ }
+        const isHosted = window.location.hostname.includes("github.io") || window.location.protocol === "https:";
+        if (state.staticBundle) {
+          statusEl.classList.add("live");
+          statusText.textContent = isHosted ? "웹 배포판 · Kiwi 19문장" : "정적 모드 · Kiwi 19문장";
+          banner.innerHTML = `<div><strong>형태소 스튜디오 웹 배포판</strong> — Kiwi 사전 분석 19문장, 16개 단계별 연습 문항, 논문 기준 검증 스냅샷, 오답 노트, Flow BGM을 바로 체험할 수 있어요. <em>(임의의 새 문장 실시간 분석·파일 업로드는 로컬 <code>run_app.bat</code>에서 지원)</em></div>`;
+          banner.classList.add("visible");
+        } else {
+          statusEl.classList.remove("live");
+          statusText.textContent = "오프라인 HTML 모드";
+          banner.classList.add("visible");
+        }
+      }
+    }
+
+    /* =========================================================================
+       5. Tab 1 — Free Morphological Analyzer
+       ========================================================================= */
+    async function runAnalyze() {
+      const input = document.getElementById("analyze-input");
+      const text = input.value.trim();
+      if (!text) return;
+      audio.playClick();
+
+      const btn = document.getElementById("analyze-btn");
+      btn.disabled = true;
+
+      let result = null;
+      if (state.serverLive) {
+        try {
+          const res = await fetch(`${state.apiBase}/api/analyze`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, split_present_ep: state.splitPresentEp }),
+          });
+          if (res.ok) result = await res.json();
+        } catch { /* fallback below */ }
+      }
+
+      if (!result && state.staticBundle) {
+        const map = state.splitPresentEp
+          ? state.staticBundle.preanalyzed_split
+          : state.staticBundle.preanalyzed_default;
+        result = (map && map[text]) || null;
+      }
+
+      if (!result) {
+        result = FALLBACK_DATA.preanalyzed[text] || buildOfflinePseudoAnalysis(text);
+      }
+
+      state.lastAnalysis = result;
+      renderAnalysis(result);
+      btn.disabled = false;
+    }
+
+    function buildOfflinePseudoAnalysis(text) {
+      const words = text.split(/\s+/).filter(Boolean);
+      return {
+        text,
+        content_forms: words,
+        summary: { "어절": words.length },
+        ep_sequences: [],
+        eojeols: words.map((w) => ({
+          surface: w,
+          morphemes: [{
+            form: w, kiwi_tag: "OFFLINE", school_major: "안내", school_minor: "run_app.bat 실행 시 실시간 Kiwi 분해",
+            color_key: "mod", brief: "오프라인 HTML 모드에서는 예시 2문장만 사전 분석되어 있어요. run_app.bat을 실행하면 모든 문장을 Kiwi로 실시간 분석합니다.", notes: []
+          }]
+        })),
+      };
+    }
+
+    function renderAnalysis(data) {
+      const grid = document.getElementById("eojeol-grid");
+      const summaryEl = document.getElementById("analyze-summary");
+      const epBanner = document.getElementById("ep-banner");
+      const inspector = document.getElementById("inspector-box");
+      inspector.classList.remove("visible");
+      const verifyBox = document.getElementById("verify-box");
+      if (verifyBox) verifyBox.classList.remove("visible");
+
+      const parts = Object.entries(data.summary || {}).map(([k, v]) => `${k} ${v}`);
+      summaryEl.textContent = `총 형태소 ${(data.content_forms || []).length}개 (${parts.join(" · ")}) — 블록을 클릭하면 상세 설명이 열려요.`;
+
+      grid.innerHTML = "";
+      (data.eojeols || []).forEach((ej, idx) => {
+        const card = document.createElement("div");
+        card.className = "eojeol-card";
+        card.style.animationDelay = `${Math.min(idx * 45, 240)}ms`;
+
+        const head = document.createElement("div");
+        head.className = "eojeol-surface";
+        head.innerHTML = `<span>${escapeHtml(ej.surface)}</span><span>${ej.morphemes.length}개</span>`;
+        card.appendChild(head);
+
+        const list = document.createElement("div");
+        list.className = "morph-list";
+
+        ej.morphemes.forEach((m) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = `morph-tile ck-${m.color_key || "etc"}`;
+          tile.innerHTML = `<span class="morph-form">${escapeHtml(m.form)}</span><span class="morph-tag">${escapeHtml(m.school_minor)}</span>`;
+          tile.addEventListener("click", () => {
+            audio.playClick();
+            document.querySelectorAll(".morph-tile.selected").forEach((el) => el.classList.remove("selected"));
+            tile.classList.add("selected");
+            showInspector(m);
+          });
+          list.appendChild(tile);
+        });
+
+        card.appendChild(list);
+        grid.appendChild(card);
+      });
+
+      if (data.ep_sequences && data.ep_sequences.length > 0) {
+        const lines = data.ep_sequences.map((seq) => {
+          const chain = seq.ep_chain.map((c) => `-${c.form}- (${c.minor}${c.order ? `, 순서 ${c.order}` : ""})`).join(" → ");
+          return `<strong>${escapeHtml(seq.eojeol)}</strong>: ${escapeHtml(chain)}`;
+        });
+        epBanner.innerHTML = `<strong>수업 Week4 선어말어미 감지</strong> · ${lines.join(" / ")}`;
+        epBanner.classList.add("visible");
+      } else {
+        epBanner.classList.remove("visible");
+      }
+    }
+
+    function showInspector(m) {
+      const box = document.getElementById("inspector-box");
+      document.getElementById("insp-form").textContent = m.form;
+      const schoolPill = document.getElementById("insp-school");
+      schoolPill.className = `inspector-pill ck-${m.color_key || "etc"}`;
+      schoolPill.textContent = `${m.school_major} · ${m.school_minor}`;
+      document.getElementById("insp-kiwi").textContent = `Kiwi 태그: ${m.kiwi_tag}`;
+      document.getElementById("insp-brief").textContent = m.brief || "";
+
+      const notesEl = document.getElementById("insp-notes");
+      notesEl.innerHTML = "";
+      (m.notes || []).forEach((n) => {
+        const div = document.createElement("div");
+        div.className = "inspector-note-item";
+        div.textContent = n;
+        notesEl.appendChild(div);
+      });
+      box.classList.add("visible");
+    }
+
+    /* =========================================================================
+       6. Tab 2 — Level Practice & Misconception Tutor
+       ========================================================================= */
+    async function loadItems() {
+      if (state.serverLive) {
+        try {
+          const res = await fetch(`${state.apiBase}/api/items`);
+          if (res.ok) {
+            const data = await res.json();
+            state.levels = data.levels;
+            state.items = data.items;
+            renderLevels();
+            selectLevel(state.currentLevel);
+            return;
+          }
+        } catch { /* fallback */ }
+      }
+      const src = state.staticBundle || FALLBACK_DATA;
+      state.levels = src.levels;
+      state.items = src.items;
+      renderLevels();
+      selectLevel(state.currentLevel);
+    }
+
+    function renderLevels() {
+      const wrap = document.getElementById("level-pills");
+      wrap.innerHTML = "";
+      state.levels.forEach((lv) => {
+        const btn = document.createElement("button");
+        btn.className = `level-pill ${lv.level === state.currentLevel ? "active" : ""}`;
+        btn.textContent = `${lv.level}단계 · ${lv.title}`;
+        btn.addEventListener("click", () => {
+          audio.playClick();
+          selectLevel(lv.level);
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectLevel(levelNum, preferredItemId = null) {
+      state.currentLevel = levelNum;
+      renderLevels();
+      const lvMeta = state.levels.find((l) => l.level === levelNum) || state.levels[0];
+      document.getElementById("level-heading").textContent = `${lvMeta.level}단계 · ${lvMeta.title}`;
+      document.getElementById("level-subtitle").textContent = lvMeta.subtitle;
+
+      const lvItems = state.items.filter((it) => it.level === levelNum);
+      renderItemSelector(lvItems);
+      const target = preferredItemId ? lvItems.find((i) => i.id === preferredItemId) || lvItems[0] : lvItems[0];
+      if (target) selectItem(target.id);
+      updateProgress();
+    }
+
+    function renderItemSelector(lvItems) {
+      const wrap = document.getElementById("item-selector");
+      wrap.innerHTML = "";
+      lvItems.forEach((it, idx) => {
+        const btn = document.createElement("button");
+        const solved = state.solvedIds.has(it.id);
+        btn.className = `item-dot-btn ${it.id === state.currentItemId ? "active" : ""} ${solved ? "solved" : ""}`;
+        btn.textContent = `${idx + 1}번${solved ? " ✓" : ""}`;
+        btn.addEventListener("click", () => {
+          audio.playClick();
+          selectItem(it.id);
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectItem(itemId) {
+      state.currentItemId = itemId;
+      state.lastGrade = null;
+      state.lastStudentRaw = "";
+      state.chatHistory = [];
+      state.chatTurns = 0;
+
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById("practice-sentence").textContent = item.text;
+      const tagWrap = document.getElementById("practice-tags");
+      tagWrap.innerHTML = (item.focus_tags || []).map((t) => `<span class="focus-tag">${escapeHtml(t)}</span>`).join("");
+
+      document.getElementById("student-input").value = "";
+      document.getElementById("result-box").className = "result-box";
+      document.getElementById("explanation-box").classList.remove("visible");
+      document.getElementById("tutor-panel").style.display = "none";
+
+      renderItemSelector(state.items.filter((i) => i.level === state.currentLevel));
+    }
+
+    function updateProgress() {
+      const el = document.getElementById("practice-progress");
+      el.textContent = `해결 ${state.solvedIds.size} / ${state.items.length}`;
+    }
+
+    function gradeOffline(item, rawInput) {
+      const tokens = rawInput.split(/[/|+,\n]+/).map((s) => s.trim().replace(/[.,?!-]+$/g, "").replace(/^-+/, "")).filter(Boolean);
+      if (!tokens.length) return { valid: false, error: "형태소를 '/'로 구분해 입력해 주세요." };
+
+      const isCorrect = (item.accepted_analyses || []).some((ans) => ans.length === tokens.length && ans.every((t, i) => t === tokens[i]));
+      if (isCorrect) {
+        return {
+          valid: true, is_correct: true, score_percent: 100, student_tokens: tokens,
+          diagnostics: [], primary_error: null,
+          feedback_message: "정확하게 나눴어요! 아래 [해설 열기]에서 문법 근거를 확인해 보세요."
+        };
+      }
+      const matchedPat = (item.custom_patterns || []).find((p) => tokens.includes(p.match_token));
+      const primary = matchedPat
+        ? { error_code: matchedPat.id, error_label: matchedPat.type, student_chunk: matchedPat.match_token, hint_ok: matchedPat.hint_ok }
+        : { error_code: "GENERAL_MISMATCH", error_label: "형태소 경계 확인 필요", student_chunk: tokens.join(" / "), hint_ok: ["어절 안에서 자립해 쓰이는 말과 문법적 기능을 하는 조사·어미를 먼저 나누어 볼까요?"] };
+
+      return {
+        valid: true, is_correct: false, score_percent: 60, student_tokens: tokens,
+        diagnostics: [primary], primary_error: primary,
+        feedback_message: `「${primary.error_label}」 유형이 감지되었어요. 마스코트 한이의 힌트를 확인해 볼까요?`,
+        ai_context: { sentence: item.text, student_answer: tokens, error_pattern: { id: primary.error_code, type: primary.error_label, hint_ok: primary.hint_ok, hint_forbidden: ["정답 형태소열 직접 제시"] } }
+      };
+    }
+
+    async function submitPractice() {
+      const raw = document.getElementById("student-input").value.trim();
+      const item = state.items.find((i) => i.id === state.currentItemId);
+      if (!raw || !item) return;
+
+      const sameRepeat = raw === state.lastStudentRaw && state.lastGrade && !state.lastGrade.is_correct;
+      state.lastStudentRaw = raw;
+
+      let resData = null;
+      if (state.serverLive) {
+        try {
+          const r = await fetch(`${state.apiBase}/api/grade`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ item_id: item.id, student_input: raw }),
+          });
+          if (r.ok) resData = await r.json();
+        } catch { /* fallback */ }
+      }
+      if (!resData) resData = gradeOffline(item, raw);
+      if (!resData.valid) return;
+
+      state.lastGrade = resData;
+      const box = document.getElementById("result-box");
+      const title = document.getElementById("result-title");
+      const feedback = document.getElementById("result-feedback");
+      const diagWrap = document.getElementById("diag-pills");
+      const tutorPanel = document.getElementById("tutor-panel");
+
+      document.getElementById("explanation-box").classList.remove("visible");
+
+      if (resData.is_correct) {
+        audio.playSuccess();
+        launchConfetti();
+        state.solvedIds.add(item.id);
+        localStorage.setItem("ms_solved_ids", JSON.stringify([...state.solvedIds]));
+        markNoteResolved(item.id);
+        updateProgress();
+        renderItemSelector(state.items.filter((i) => i.level === state.currentLevel));
+
+        box.className = "result-box visible correct";
+        title.textContent = "정답이에요! 깔끔하게 분석했어요";
+        feedback.textContent = resData.feedback_message;
+        diagWrap.innerHTML = "";
+        tutorPanel.style.display = "none";
+      } else {
+        audio.playSoftError();
+        saveWrongNote(item, raw, resData.primary_error);
+
+        box.className = "result-box visible wrong shake";
+        title.textContent = `조금만 더 살펴볼까요? (일치도 ${resData.score_percent}%)`;
+        feedback.textContent = sameRepeat
+          ? "같은 답이 한 번 더 나왔네요. 아래 [해설 열기]에서 문법 근거를 확인해 볼래요?"
+          : resData.feedback_message;
+
+        diagWrap.innerHTML = (resData.diagnostics || []).map((d) =>
+          `<span class="diag-pill">${escapeHtml(d.error_label)} · 「${escapeHtml(d.student_chunk)}」</span>`
+        ).join("");
+
+        // Open mascot tutor with first hint (no answer leak)
+        tutorPanel.style.display = "block";
+        state.chatHistory = [];
+        state.chatTurns = 0;
+        const chatLog = document.getElementById("chat-log");
+        chatLog.innerHTML = "";
+
+        if (sameRepeat) {
+          appendChat("bot", "같은 답이 한 번 더 나왔네요. [해설 열기]에서 근거를 확인해 볼래요?");
+        } else if (resData.primary_error && resData.primary_error.hint_ok && resData.primary_error.hint_ok.length) {
+          appendChat("bot", resData.primary_error.hint_ok[0]);
+        } else {
+          appendChat("bot", "이 답은 제가 가진 자료로는 어디서 헷갈렸는지 알 수 없어요. 어떻게 나눴는지 알려 줄래요?");
+        }
+
+        const badge = document.getElementById("tutor-mode-badge");
+        badge.textContent = state.geminiLive ? "Gemini AI 연결됨" : "규칙 기반 질문 힌트";
+        badge.className = state.geminiLive ? "status-pill live" : "status-pill";
+      }
+    }
+
+    function appendChat(role, text) {
+      const log = document.getElementById("chat-log");
+      const div = document.createElement("div");
+      div.className = `chat-bubble ${role}`;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      state.chatHistory.push({ role: role === "bot" ? "assistant" : "user", text });
+    }
+
+    async function sendTutorMessage() {
+      const input = document.getElementById("chat-input");
+      const msg = input.value.trim();
+      if (!msg || !state.lastGrade) return;
+      input.value = "";
+      audio.playClick();
+      appendChat("user", msg);
+
+      const sendBtn = document.getElementById("chat-send-btn");
+      sendBtn.disabled = true;
+
+      let reply = null;
+      if (state.serverLive) {
+        try {
+          const r = await fetch(`${state.apiBase}/api/hint`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              item_id: state.currentItemId,
+              ai_context: state.lastGrade.ai_context,
+              user_message: msg,
+              history: state.chatHistory.slice(0, -1),
+              turn_count: state.chatTurns,
+            }),
+          });
+          if (r.ok) {
+            const data = await r.json();
+            reply = data.reply;
+          }
+        } catch { /* fallback */ }
+      }
+
+      if (!reply) {
+        if (state.chatTurns >= 2) {
+          reply = "이제 감이 잡히셨나요? 위 입력칸에서 다시 풀어 보거나 [해설 열기]에서 근거를 확인해 볼까요?";
+        } else if (msg.includes("정답") || msg.includes("답 알려")) {
+          reply = "정답은 아래 [해설 열기]에서 문법 근거와 함께 확인할 수 있어요. 한 번 더 스스로 쪼개 볼까요?";
+        } else {
+          const hints = state.lastGrade?.primary_error?.hint_ok || [];
+          reply = hints[Math.min(state.chatTurns + 1, hints.length - 1)] || "어간과 어미, 체언과 조사의 경계를 한 번 더 나누어 볼까요?";
+        }
+      }
+
+      state.chatTurns++;
+      appendChat("bot", reply);
+      sendBtn.disabled = false;
+    }
+
+    async function revealExplanation() {
+      audio.playClick();
+      const item = state.items.find((i) => i.id === state.currentItemId);
+      if (!item) return;
+
+      let expData = null;
+      if (state.serverLive) {
+        try {
+          const r = await fetch(`${state.apiBase}/api/items/${item.id}/explanation`);
+          if (r.ok) expData = await r.json();
+        } catch { /* fallback */ }
+      }
+      if (!expData) {
+        const srcItems = (state.staticBundle && state.staticBundle.items) || FALLBACK_DATA.items;
+        const fb = srcItems.find((i) => i.id === item.id) || item;
+        expData = {
+          accepted_analyses: fb.accepted_analyses || [],
+          explanation: fb.explanation || "해설이 등록되지 않았습니다.",
+          source_ref: fb.source_ref || "",
+        };
+      }
+
+      const chain = document.getElementById("answer-chain");
+      const firstAns = (expData.accepted_analyses || [])[0] || [];
+      chain.innerHTML = firstAns.map((t) => `<span class="answer-token">${escapeHtml(t)}</span>`).join("");
+
+      const altText = expData.accepted_analyses && expData.accepted_analyses.length > 1
+        ? ` (복수 허용: ${expData.accepted_analyses.slice(1).map((a) => a.join(" / ")).join("  |  ")})`
+        : "";
+      document.getElementById("explanation-text").textContent = (expData.explanation || "") + altText;
+      document.getElementById("explanation-ref").textContent = expData.source_ref ? `근거: ${expData.source_ref}` : "";
+      document.getElementById("explanation-box").classList.add("visible");
+    }
+
+    /* =========================================================================
+       7. Tab 3 — Wrong Notes (localStorage)
+       ========================================================================= */
+    function saveWrongNote(item, studentRaw, primaryErr) {
+      const existing = state.wrongNotes.find((n) => n.itemId === item.id);
+      const label = primaryErr ? primaryErr.error_label : "형태소 경계 오류";
+      const now = new Date().toLocaleDateString("ko-KR");
+      if (existing) {
+        existing.count += 1;
+        existing.lastInput = studentRaw;
+        existing.errorLabel = label;
+        existing.updatedAt = now;
+        existing.resolved = false;
+      } else {
+        state.wrongNotes.unshift({
+          itemId: item.id,
+          level: item.level,
+          sentence: item.text,
+          lastInput: studentRaw,
+          errorLabel: label,
+          count: 1,
+          updatedAt: now,
+          resolved: false,
+        });
+      }
+      localStorage.setItem("ms_wrong_notes", JSON.stringify(state.wrongNotes));
+      renderWrongNotes();
+    }
+
+    function markNoteResolved(itemId) {
+      const found = state.wrongNotes.find((n) => n.itemId === itemId);
+      if (found) {
+        found.resolved = true;
+        localStorage.setItem("ms_wrong_notes", JSON.stringify(state.wrongNotes));
+        renderWrongNotes();
+      }
+    }
+
+    function renderWrongNotes() {
+      const unresolved = state.wrongNotes.filter((n) => !n.resolved).length;
+      const badge = document.getElementById("wrong-count-badge");
+      if (unresolved > 0) {
+        badge.textContent = unresolved;
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      const filterBar = document.getElementById("notes-filter-bar");
+      const labels = ["ALL", ...new Set(state.wrongNotes.map((n) => n.errorLabel))];
+      filterBar.innerHTML = labels.map((lb) =>
+        `<button class="sample-chip ${state.notesFilter === lb ? "active" : ""}" style="${state.notesFilter === lb ? "background:var(--blue);color:#fff;" : ""}" data-filter="${escapeHtml(lb)}">${lb === "ALL" ? "전체 보기" : escapeHtml(lb)}</button>`
+      ).join("");
+      filterBar.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.notesFilter = b.dataset.filter;
+          renderWrongNotes();
+        });
+      });
+
+      const list = document.getElementById("notes-list");
+      const filtered = state.notesFilter === "ALL"
+        ? state.wrongNotes
+        : state.wrongNotes.filter((n) => n.errorLabel === state.notesFilter);
+
+      if (!filtered.length) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <img src="assets/mascot.jpg" alt="마스코트 한이" />
+            <div style="font-size:16px;font-weight:700;color:var(--ink-primary);margin-bottom:4px;">저장된 오답이 아직 없어요</div>
+            <div>단계별 연습장에서 문제를 풀면 틀린 문항이 이곳에 자동으로 모여요.</div>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      filtered.forEach((n) => {
+        const card = document.createElement("div");
+        card.className = "note-card";
+        card.innerHTML = `
+          <div>
+            <div class="note-sentence">${escapeHtml(n.sentence)}</div>
+            <div class="note-meta">
+              <span class="diag-pill" style="padding:3px 8px;font-size:12px;">${escapeHtml(n.errorLabel)}</span>
+              <span>내 답: ${escapeHtml(n.lastInput)}</span>
+              <span>· 틀린 횟수 ${n.count}회 · ${escapeHtml(n.updatedAt)}</span>
+              ${n.resolved ? `<span class="status-pill live" style="padding:2px 8px;">해결됨</span>` : ""}
+            </div>
+          </div>
+          <button class="btn-ghost-blue">다시 풀기</button>`;
+        card.querySelector("button").addEventListener("click", () => {
+          audio.playClick();
+          switchTab("practice");
+          selectLevel(n.level, n.itemId);
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function exportNotesMarkdown() {
+      if (!state.wrongNotes.length) return;
+      const lines = ["# 형태소 스튜디오 오답 노트", ""];
+      state.wrongNotes.forEach((n, idx) => {
+        lines.push(`## ${idx + 1}. ${n.sentence}`);
+        lines.push(`- 오답 유형: ${n.errorLabel}`);
+        lines.push(`- 마지막 입력: \`${n.lastInput}\``);
+        lines.push(`- 상태: ${n.resolved ? "해결됨" : "복습 필요"} (오답 ${n.count}회)`);
+        lines.push("");
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "형태소_오답노트.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       8. Navigation, Events & Bootstrap
+       ========================================================================= */
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const isTarget = btn.dataset.tab === tabName;
+        btn.classList.toggle("active", isTarget);
+        btn.setAttribute("aria-selected", String(isTarget));
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Bind Events
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        audio.playClick();
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.getElementById("bgm-toggle").addEventListener("click", () => audio.toggleBgm());
+    document.getElementById("dock-hide-btn").addEventListener("click", () => {
+      audio.dockHiddenByUser = true;
+      document.getElementById("ambient-dock").classList.remove("visible");
+    });
+    document.getElementById("sfx-toggle").addEventListener("click", (e) => {
+      audio.sfxEnabled = !audio.sfxEnabled;
+      e.currentTarget.classList.toggle("playing", audio.sfxEnabled);
+      if (audio.sfxEnabled) audio.playClick();
+    });
+
+    document.getElementById("split-ep-toggle").addEventListener("click", (e) => {
+      state.splitPresentEp = !state.splitPresentEp;
+      e.currentTarget.setAttribute("aria-checked", String(state.splitPresentEp));
+      runAnalyze();
+    });
+
+    document.getElementById("analyze-btn").addEventListener("click", runAnalyze);
+    document.getElementById("analyze-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) runAnalyze();
+    });
+    document.querySelectorAll(".sample-chip[data-sample]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("analyze-input").value = chip.dataset.sample;
+        runAnalyze();
+      });
+    });
+
+    document.getElementById("copy-morphemes-btn").addEventListener("click", () => {
+      if (!state.lastAnalysis) return;
+      const text = (state.lastAnalysis.content_forms || []).join(" / ");
+      navigator.clipboard?.writeText(text);
+      const btn = document.getElementById("copy-morphemes-btn");
+      const orig = btn.innerHTML;
+      btn.textContent = "복사 완료!";
+      setTimeout(() => { btn.innerHTML = orig; }, 1300);
+    });
+
+    document.getElementById("grade-btn").addEventListener("click", submitPractice);
+    document.getElementById("student-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) submitPractice();
+    });
+    document.getElementById("insert-slash-btn").addEventListener("click", () => {
+      const item = state.items.find((i) => i.id === state.currentItemId);
+      if (!item) return;
+      audio.playClick();
+      const cleaned = item.text.replace(/[.?!]+$/, "");
+      document.getElementById("student-input").value = cleaned.split(/\s+/).join(" / ");
+      document.getElementById("student-input").focus();
+    });
+
+    document.getElementById("reveal-exp-btn").addEventListener("click", revealExplanation);
+    document.getElementById("next-item-btn").addEventListener("click", () => {
+      audio.playClick();
+      const lvItems = state.items.filter((i) => i.level === state.currentLevel);
+      const idx = lvItems.findIndex((i) => i.id === state.currentItemId);
+      const next = lvItems[(idx + 1) % lvItems.length];
+      if (next) selectItem(next.id);
+    });
+
+    document.getElementById("chat-send-btn").addEventListener("click", sendTutorMessage);
+    document.getElementById("chat-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) sendTutorMessage();
+    });
+
+    document.getElementById("export-notes-btn").addEventListener("click", exportNotesMarkdown);
+    document.getElementById("clear-notes-btn").addEventListener("click", () => {
+      if (!confirm("오답 노트 기록을 모두 비울까요?")) return;
+      state.wrongNotes = [];
+      localStorage.removeItem("ms_wrong_notes");
+      renderWrongNotes();
+    });
+
+    /* =========================================================================
+       9. Criteria Library (NotebookLM MCP + Gemini File Search DB)
+       ========================================================================= */
+    const kbState = {
+      syncNotebook: true,
+      selectedNotebook: null,
+      notebooks: [],
+      documents: [],
+    };
+
+    function showKbMessage(text, kind = "info") {
+      const el = document.getElementById("kb-status-msg");
+      el.textContent = text;
+      el.className = `kb-status-msg visible ${kind}`;
+    }
+
+    async function loadKbStatus() {
+      if (!state.serverLive) {
+        const badge = document.getElementById("nb-mcp-badge");
+        badge.textContent = "정적 배포판 (로컬 실행 시 연동)";
+        const select = document.getElementById("nb-select");
+        select.innerHTML = `<option value="">국어문법 (로컬 NotebookLM MCP 연동 시 활성)</option>`;
+        document.getElementById("kb-import-local-btn").style.display = "none";
+        if (state.staticBundle && state.staticBundle.reference_docs) {
+          kbState.documents = state.staticBundle.reference_docs;
+          const navBadge = document.getElementById("kb-count-badge");
+          navBadge.textContent = kbState.documents.length;
+          navBadge.style.display = "inline-block";
+          renderKbDocuments(kbState.documents);
+          renderNotebookSources([
+            { kind: "pdf", display_name: "김철희 외(2021) 새국어교육 129" },
+            { kind: "pdf", display_name: "박재희(2024) 어문연구 120" },
+            { kind: "text", display_name: "국어문법 수업 Week4 기준" },
+            { kind: "text", display_name: "한국민족문화대백과 「선어말어미」" },
+            { kind: "text", display_name: "국립국어원 표준국어대사전 · 어문 규범" },
+          ]);
+        }
+        return;
+      }
+      try {
+        const res = await fetch(`${state.apiBase}/api/kb/status`);
+        if (!res.ok) return;
+        const data = await res.json();
+        kbState.documents = data.documents || [];
+        kbState.selectedNotebook = data.selected_notebook;
+        kbState.notebooks = (data.notebook_mcp && data.notebook_mcp.notebooks) || [];
+
+        // Top nav badge
+        const navBadge = document.getElementById("kb-count-badge");
+        if (kbState.documents.length > 0) {
+          navBadge.textContent = kbState.documents.length;
+          navBadge.style.display = "inline-block";
+        } else {
+          navBadge.style.display = "none";
+        }
+
+        // NotebookLM MCP status
+        const nbBadge = document.getElementById("nb-mcp-badge");
+        const connected = Boolean(data.notebook_mcp && data.notebook_mcp.connected);
+        nbBadge.className = connected ? "status-pill live" : "status-pill";
+        nbBadge.textContent = connected ? "NotebookLM MCP 연결됨" : "NotebookLM 미연결";
+
+        const select = document.getElementById("nb-select");
+        select.innerHTML = kbState.notebooks.length
+          ? kbState.notebooks.map((nb) =>
+              `<option value="${escapeHtml(nb.name)}" ${nb.name === kbState.selectedNotebook ? "selected" : ""}>${escapeHtml(nb.display_name)}</option>`
+            ).join("")
+          : `<option value="">연결된 노트북 없음</option>`;
+
+        const activeNb = kbState.notebooks.find((n) => n.name === kbState.selectedNotebook);
+        const openLink = document.getElementById("nb-open-link");
+        openLink.href = (activeNb && activeNb.web_url) ? activeNb.web_url : "https://notebook.google.com";
+
+        renderNotebookSources(data.selected_notebook_sources || []);
+        renderKbDocuments(kbState.documents);
+
+        const localPapers = data.local_papers || [];
+        const unimported = localPapers.filter((p) => !p.imported);
+        const hintEl = document.getElementById("kb-local-hint");
+        const importBtn = document.getElementById("kb-import-local-btn");
+        if (localPapers.length === 0) {
+          importBtn.style.display = "none";
+        } else if (unimported.length === 0) {
+          importBtn.disabled = true;
+          importBtn.textContent = "4막_자료 논문 2편 등록 완료";
+          hintEl.textContent = "김철희 외(2021), 박재희(2024) PDF가 이미 기준 DB에 등록되어 있어요.";
+        } else {
+          importBtn.disabled = false;
+          importBtn.textContent = `4막_자료 논문 PDF ${unimported.length}편 바로 불러오기`;
+          hintEl.textContent = unimported.map((p) => p.filename).join(", ");
+        }
+      } catch { /* ignore */ }
+    }
+
+    function renderNotebookSources(sources) {
+      document.getElementById("nb-source-count").textContent = sources.length;
+      const list = document.getElementById("nb-source-list");
+      if (!sources.length) {
+        list.innerHTML = `<span style="font-size:13px;color:var(--ink-muted);">아직 소스가 없거나 불러오지 못했어요.</span>`;
+        return;
+      }
+      list.innerHTML = sources.map((s) => {
+        const label = s.kind === "pdf" ? "PDF" : (s.kind === "audio" ? "음성" : "문서");
+        return `<span class="source-chip ${s.kind === "pdf" ? "pdf" : ""}"><strong>${label}</strong> ${escapeHtml(s.display_name)}</span>`;
+      }).join("");
+    }
+
+    function renderKbDocuments(docs) {
+      const list = document.getElementById("kb-doc-list");
+      if (!docs.length) {
+        list.innerHTML = `
+          <div class="empty-state" style="padding:32px 16px;">
+            <div style="font-size:15.5px;font-weight:700;color:var(--ink-primary);margin-bottom:4px;">아직 등록된 분석 기준 파일이 없어요</div>
+            <div>위에서 교재 PDF나 기준 문서를 올리면 자유 분석기에서 바로 교차검증할 수 있어요.</div>
+          </div>`;
+        return;
+      }
+      list.innerHTML = docs.map((d) => `
+        <div class="doc-row">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--ink-primary);">${escapeHtml(d.display_name)}</div>
+            <div style="font-size:12.5px;color:var(--ink-muted);margin-top:3px;">
+              ${escapeHtml(String(d.size_kb))} KB · ${escapeHtml(d.uploaded_at || "")}
+              ${d.synced_notebook ? ` · <span style="color:var(--success-ink);font-weight:600;">NotebookLM 동기화됨</span>` : ""}
+            </div>
+          </div>
+          <span class="status-pill live">분석 기준 활성</span>
+        </div>
+      `).join("");
+    }
+
+    async function uploadCriteriaFile(file) {
+      if (!state.serverLive) {
+        showKbMessage("파일 업로드는 run_app.bat 로컬 서버 실행 상태에서만 사용할 수 있어요.", "err");
+        return;
+      }
+      showKbMessage(`「${file.name}」을 분석 기준 DB에 색인하는 중입니다... (10~20초 소요될 수 있어요)`, "info");
+      const form = new FormData();
+      form.append("file", file);
+      form.append("sync_notebook", String(kbState.syncNotebook));
+      if (kbState.selectedNotebook) form.append("notebook_name", kbState.selectedNotebook);
+
+      try {
+        const r = await fetch(`${state.apiBase}/api/kb/upload`, { method: "POST", body: form });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.detail || "업로드 실패");
+        const nbNote = data.notebook_sync && data.notebook_sync.synced
+          ? " + NotebookLM에도 동시 저장 완료!"
+          : (data.notebook_sync && data.notebook_sync.reason ? ` (참고: ${data.notebook_sync.reason})` : "");
+        showKbMessage(`「${file.name}」 등록 완료! 이제 자유 분석기에서 이 문서를 기준으로 검증할 수 있어요.${nbNote}`, "ok");
+        await loadKbStatus();
+      } catch (err) {
+        showKbMessage(`업로드 오류: ${err.message}`, "err");
+      }
+    }
+
+    async function runCriteriaVerify() {
+      const text = document.getElementById("analyze-input").value.trim();
+      if (!text) return;
+      audio.playClick();
+      const btn = document.getElementById("verify-criteria-btn");
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = "기준 문서 검색 중...";
+
+      const box = document.getElementById("verify-box");
+      try {
+        let v = null;
+        if (state.serverLive) {
+          const res = await fetch(`${state.apiBase}/api/kb/verify`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, split_present_ep: state.splitPresentEp }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "검증 요청 실패");
+          v = data.verification;
+        } else if (state.staticBundle && state.staticBundle.precomputed_verifications && state.staticBundle.precomputed_verifications[text]) {
+          v = state.staticBundle.precomputed_verifications[text];
+        } else {
+          v = {
+            ok: false,
+            needs_docs: true,
+            message: "정적 웹 배포판에서는 추천 예시 문장(할아버지께서…, 선생님은…, 아버지가…, 아이들이…)의 기준 문서 검증 스냅샷을 바로 볼 수 있어요! 임의 문장 실시간 검증은 로컬 서버(run_app.bat)에서 지원합니다.",
+          };
+        }
+        box.classList.add("visible");
+
+        if (!v.ok && v.needs_docs) {
+          document.getElementById("verify-verdict").className = "verdict-badge verdict-none";
+          document.getElementById("verify-verdict").textContent = "기준 문서 필요";
+          document.getElementById("verify-meta").textContent = "등록 문서 0건";
+          document.getElementById("verify-summary").textContent = v.message;
+          document.getElementById("verify-morphemes-wrap").style.display = "none";
+          document.getElementById("verify-diffs").innerHTML = "";
+          document.getElementById("verify-tip").textContent = "";
+          document.getElementById("verify-citations").innerHTML = "";
+          return;
+        }
+
+        const verdictEl = document.getElementById("verify-verdict");
+        const vd = v.verdict || "기준 확인 완료";
+        let cls = "verdict-debate";
+        if (vd.includes("일치")) cls = "verdict-match";
+        else if (vd.includes("차이") || vd.includes("수정")) cls = "verdict-diff";
+        else if (vd.includes("부족")) cls = "verdict-none";
+        verdictEl.className = `verdict-badge ${cls}`;
+        verdictEl.textContent = vd;
+
+        document.getElementById("verify-meta").textContent = `기준 문서 ${v.document_count}건 참조 · ${v.model || "Gemini"}`;
+        document.getElementById("verify-summary").textContent = v.summary || "";
+
+        const morphWrap = document.getElementById("verify-morphemes-wrap");
+        const morphEl = document.getElementById("verify-morphemes");
+        if (v.criteria_morphemes && v.criteria_morphemes.length) {
+          morphWrap.style.display = "block";
+          morphEl.innerHTML = v.criteria_morphemes.map((m) => `<span class="answer-token">${escapeHtml(m)}</span>`).join("");
+        } else {
+          morphWrap.style.display = "none";
+        }
+
+        const diffsEl = document.getElementById("verify-diffs");
+        diffsEl.innerHTML = (v.differences || []).map((d) => `
+          <div class="diff-card">
+            <div style="font-weight:700;color:var(--ink-primary);">차이 지점: ${escapeHtml(d.target || "")}</div>
+            <div class="diff-row">
+              <span class="status-pill">Kiwi: ${escapeHtml(d.kiwi_view || "")}</span>
+              <span class="status-pill live">기준 문서: ${escapeHtml(d.criteria_view || "")}</span>
+            </div>
+            <div style="color:var(--ink-secondary);">${escapeHtml(d.reason || "")}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("verify-tip").textContent = v.study_tip ? `학습 포인트 · ${v.study_tip}` : "";
+
+        const citeEl = document.getElementById("verify-citations");
+        if (v.citations && v.citations.length) {
+          citeEl.innerHTML = `<div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);margin-top:4px;">검색된 기준 문서 인용 (${v.citations.length}건)</div>` +
+            v.citations.map((c) => `
+              <div class="citation-item">
+                <div class="citation-title">${escapeHtml(c.title)}</div>
+                <div>${escapeHtml(c.snippet)}</div>
+              </div>
+            `).join("");
+        } else {
+          citeEl.innerHTML = "";
+        }
+      } catch (err) {
+        box.classList.add("visible");
+        document.getElementById("verify-verdict").className = "verdict-badge verdict-none";
+        document.getElementById("verify-verdict").textContent = "검증 오류";
+        document.getElementById("verify-summary").textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    // Bind Criteria Library & Verification Events
+    document.getElementById("verify-criteria-btn").addEventListener("click", runCriteriaVerify);
+    document.getElementById("verify-goto-kb-btn").addEventListener("click", () => {
+      audio.playClick();
+      switchTab("library");
+      loadKbStatus();
+    });
+    document.getElementById("kb-test-analyze-btn").addEventListener("click", () => {
+      audio.playClick();
+      switchTab("analyzer");
+    });
+    document.getElementById("nb-refresh-btn").addEventListener("click", () => {
+      audio.playClick();
+      loadKbStatus();
+    });
+    document.getElementById("nb-select").addEventListener("change", async (e) => {
+      const nbName = e.target.value;
+      if (!nbName || !state.serverLive) return;
+      kbState.selectedNotebook = nbName;
+      const activeNb = kbState.notebooks.find((n) => n.name === nbName);
+      document.getElementById("nb-open-link").href = (activeNb && activeNb.web_url) ? activeNb.web_url : "https://notebook.google.com";
+      const r = await fetch(`${state.apiBase}/api/kb/select-notebook`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notebook_name: nbName }),
+      });
+      if (r.ok) {
+        const res = await r.json();
+        renderNotebookSources(res.sources || []);
+      }
+    });
+
+    document.getElementById("sync-nb-toggle").addEventListener("click", (e) => {
+      kbState.syncNotebook = !kbState.syncNotebook;
+      e.currentTarget.setAttribute("aria-checked", String(kbState.syncNotebook));
+    });
+
+    const dz = document.getElementById("kb-dropzone");
+    const fileInput = document.getElementById("kb-file-input");
+    dz.addEventListener("click", () => fileInput.click());
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) uploadCriteriaFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) {
+        uploadCriteriaFile(fileInput.files[0]);
+        fileInput.value = "";
+      }
+    });
+
+    document.getElementById("kb-import-local-btn").addEventListener("click", async () => {
+      if (!state.serverLive) return;
+      audio.playClick();
+      const btn = document.getElementById("kb-import-local-btn");
+      btn.disabled = true;
+      showKbMessage("4막_자료 폴더의 논문 PDF 2편을 분석 기준 DB에 색인하고 있어요... (약 15~30초)", "info");
+      try {
+        const r = await fetch(`${state.apiBase}/api/kb/import-local`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sync_notebook: kbState.syncNotebook, notebook_name: kbState.selectedNotebook }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.detail || "불러오기 실패");
+        showKbMessage(`논문 ${(data.imported || []).length}편을 분석 기준 DB에 등록했습니다!`, "ok");
+        await loadKbStatus();
+      } catch (err) {
+        showKbMessage(`불러오기 오류: ${err.message}`, "err");
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("kb-text-submit-btn").addEventListener("click", async () => {
+      const title = document.getElementById("kb-text-title").value.trim();
+      const content = document.getElementById("kb-text-content").value.trim();
+      if (!title || content.length < 5) {
+        showKbMessage("제목과 분석 기준 내용을 5자 이상 입력해 주세요.", "err");
+        return;
+      }
+      audio.playClick();
+      showKbMessage(`「${title}」 기준 문서를 저장하고 있어요...`, "info");
+      try {
+        const r = await fetch(`${state.apiBase}/api/kb/upload-text`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            content,
+            sync_notebook: kbState.syncNotebook,
+            notebook_name: kbState.selectedNotebook,
+          }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.detail || "저장 실패");
+        document.getElementById("kb-text-title").value = "";
+        document.getElementById("kb-text-content").value = "";
+        const synced = data.notebook_sync && data.notebook_sync.synced ? " (NotebookLM에도 동시 추가 완료!)" : "";
+        showKbMessage(`「${title}」 기준 문서 저장 완료!${synced}`, "ok");
+        await loadKbStatus();
+      } catch (err) {
+        showKbMessage(`저장 오류: ${err.message}`, "err");
+      }
+    });
+
+    // Boot
+    (async function init() {
+      await checkBackend();
+      await loadItems();
+      renderWrongNotes();
+      await runAnalyze();
+      await loadKbStatus();
+    })();
+  </script>
+</body>
+</html>

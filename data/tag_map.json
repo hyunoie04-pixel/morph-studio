@@ -1,0 +1,82 @@
+{
+  "_meta": {
+    "description": "Kiwi(세종 확장) 품사 태그 → 한국어 학교문법(국어학 수업 기준) 매핑표",
+    "version": "1.0.0"
+  },
+  "tags": {
+    "NNG": { "school_major": "체언", "school_minor": "일반명사", "color_key": "noun", "brief": "구체적·추상적 대상을 두루 가리키는 명사" },
+    "NNP": { "school_major": "체언", "school_minor": "고유명사", "color_key": "noun", "brief": "특정한 사람·장소·사물 하나의 이름" },
+    "NNB": { "school_major": "체언", "school_minor": "의존명사", "color_key": "noun", "brief": "앞에 관형어의 꾸밈이 있어야 쓰이는 명사(것, 수, 때 등)" },
+    "NR":  { "school_major": "체언", "school_minor": "수사", "color_key": "noun", "brief": "수량이나 순서를 나타내는 체언" },
+    "NP":  { "school_major": "체언", "school_minor": "대명사", "color_key": "noun", "brief": "사람이나 사물의 이름을 대신 가리키는 체언" },
+
+    "VV":   { "school_major": "용언", "school_minor": "동사 어간", "color_key": "verb", "brief": "움직임이나 작용을 나타내는 동사의 어간" },
+    "VV-R": { "school_major": "용언", "school_minor": "동사 어간(규칙)", "color_key": "verb", "brief": "활용할 때 어간 형태가 규칙적으로 유지되는 동사 어간" },
+    "VV-I": { "school_major": "용언", "school_minor": "동사 어간(불규칙)", "color_key": "verb", "brief": "활용할 때 음운 규칙으로 설명되지 않게 바뀌는 동사 어간" },
+    "VA":   { "school_major": "용언", "school_minor": "형용사 어간", "color_key": "verb", "brief": "성질이나 상태를 나타내는 형용사의 어간" },
+    "VA-R": { "school_major": "용언", "school_minor": "형용사 어간(규칙)", "color_key": "verb", "brief": "활용할 때 형태가 규칙적인 형용사 어간" },
+    "VA-I": { "school_major": "용언", "school_minor": "형용사 어간(불규칙)", "color_key": "verb", "brief": "활용할 때 불규칙하게 바뀌는 형용사 어간" },
+    "VX":   { "school_major": "용언", "school_minor": "보조용언 어간", "color_key": "verb", "brief": "본용언 뒤에서 문법적 의미를 덧붙이는 용언 어간" },
+    "VX-R": { "school_major": "용언", "school_minor": "보조용언 어간(규칙)", "color_key": "verb", "brief": "규칙 활용하는 보조용언 어간" },
+    "VX-I": { "school_major": "용언", "school_minor": "보조용언 어간(불규칙)", "color_key": "verb", "brief": "불규칙 활용하는 보조용언 어간" },
+    "VCP":  { "school_major": "관계언", "school_minor": "서술격조사('이다')", "color_key": "josa", "brief": "체언에 붙어 서술어 자격을 주며 활용하는 조사" },
+    "VCN":  { "school_major": "용언", "school_minor": "부정 형용사('아니다')", "color_key": "verb", "brief": "부정을 나타내는 형용사 어간 '아니-'" },
+
+    "MM":  { "school_major": "수식언", "school_minor": "관형사", "color_key": "mod", "brief": "체언 앞에서 그 뜻을 꾸며 주는 말" },
+    "MAG": { "school_major": "수식언", "school_minor": "일반부사", "color_key": "mod", "brief": "주로 용언이나 문장 전체를 꾸며 주는 말" },
+    "MAJ": { "school_major": "수식언", "school_minor": "접속부사", "color_key": "mod", "brief": "앞뒤 단어·문장을 이어 주는 부사" },
+    "IC":  { "school_major": "독립언", "school_minor": "감탄사", "color_key": "mod", "brief": "부름·대답·느낌을 나타내는 독립언" },
+
+    "JKS": { "school_major": "관계언", "school_minor": "주격조사", "color_key": "josa", "brief": "앞 체언이 문장의 주어임을 표시하는 조사" },
+    "JKC": { "school_major": "관계언", "school_minor": "보격조사", "color_key": "josa", "brief": "'되다/아니다' 앞에서 보어임을 표시하는 조사" },
+    "JKG": { "school_major": "관계언", "school_minor": "관형격조사", "color_key": "josa", "brief": "앞 체언이 뒤 체언을 꾸미게 하는 조사('의')" },
+    "JKO": { "school_major": "관계언", "school_minor": "목적격조사", "color_key": "josa", "brief": "앞 체언이 목적어임을 표시하는 조사('을/를')" },
+    "JKB": { "school_major": "관계언", "school_minor": "부사격조사", "color_key": "josa", "brief": "처소·도구·대상 등 부사어 자격을 주는 조사('에/에서/으로')" },
+    "JKV": { "school_major": "관계언", "school_minor": "호격조사", "color_key": "josa", "brief": "부르는 말에 붙는 조사('아/야')" },
+    "JKQ": { "school_major": "관계언", "school_minor": "인용격조사", "color_key": "josa", "brief": "인용절에 붙는 조사('고/라고')" },
+    "JX":  { "school_major": "관계언", "school_minor": "보조사", "color_key": "josa", "brief": "대조·강조·한정 등 특별한 뜻을 더하는 조사('은/는/도/만')" },
+    "JC":  { "school_major": "관계언", "school_minor": "접속조사", "color_key": "josa", "brief": "두 체언을 같은 자격으로 이어 주는 조사('와/과/하고')" },
+
+    "EP":  { "school_major": "어미", "school_minor": "선어말어미", "color_key": "ep", "brief": "어말어미 앞에 놓여 높임(-시-)·시제(-었-/-겠-)·공손(-옵-) 등을 표시" },
+    "EF":  { "school_major": "어미", "school_minor": "종결어미(어말어미)", "color_key": "eomi", "brief": "문장을 끝맺으며 평서·의문·명령·청유·감탄을 표시" },
+    "EC":  { "school_major": "어미", "school_minor": "연결어미(어말어미)", "color_key": "eomi", "brief": "앞뒤 절이나 본용언·보조용언을 이어 주는 어말어미" },
+    "ETN": { "school_major": "어미", "school_minor": "명사형 전성어미", "color_key": "eomi", "brief": "용언을 명사처럼 기능하게 바꾸는 어말어미('-(으)ㅁ/-기')" },
+    "ETM": { "school_major": "어미", "school_minor": "관형사형 전성어미", "color_key": "eomi", "brief": "용언이 체언을 꾸미게 바꾸는 어말어미('-(으)ㄴ/-는/-(으)ㄹ')" },
+
+    "XPN": { "school_major": "접사", "school_minor": "체언 접두사", "color_key": "affix", "brief": "체언 어근 앞에 붙어 뜻을 더하는 접두사" },
+    "XSN": { "school_major": "접사", "school_minor": "명사 파생 접미사", "color_key": "affix", "brief": "어근 뒤에 붙어 명사를 만드는 접미사('-적', '-님', '-들' 등)" },
+    "XSV": { "school_major": "접사", "school_minor": "동사 파생 접미사", "color_key": "affix", "brief": "체언·어근 뒤에 붙어 동사를 만드는 접미사('-하-', '-되-' 등)" },
+    "XSA": { "school_major": "접사", "school_minor": "형용사 파생 접미사", "color_key": "affix", "brief": "어근 뒤에 붙어 형용사를 만드는 접미사('-하-', '-스럽-' 등)" },
+    "XSM": { "school_major": "접사", "school_minor": "부사 파생 접미사", "color_key": "affix", "brief": "어근 뒤에 붙어 부사를 만드는 접미사('-이', '-히')" },
+    "XR":  { "school_major": "어근", "school_minor": "어근", "color_key": "affix", "brief": "단어의 실질적 중심 의미를 지니는 형태소" },
+
+    "SF":  { "school_major": "기호", "school_minor": "종결 부호", "color_key": "etc", "brief": "마침표, 물음표, 느낌표" },
+    "SP":  { "school_major": "기호", "school_minor": "구분 부호", "color_key": "etc", "brief": "쉼표, 가운뎃점, 콜론" },
+    "SS":  { "school_major": "기호", "school_minor": "따옴표·괄호", "color_key": "etc", "brief": "인용이나 묶음을 나타내는 부호" },
+    "SSO": { "school_major": "기호", "school_minor": "여는 괄호·따옴표", "color_key": "etc", "brief": "여는 부호" },
+    "SSC": { "school_major": "기호", "school_minor": "닫는 괄호·따옴표", "color_key": "etc", "brief": "닫는 부호" },
+    "SE":  { "school_major": "기호", "school_minor": "줄임표", "color_key": "etc", "brief": "줄임표" },
+    "SO":  { "school_major": "기호", "school_minor": "붙임표", "color_key": "etc", "brief": "물결표·붙임표" },
+    "SW":  { "school_major": "기호", "school_minor": "기타 기호", "color_key": "etc", "brief": "특수 기호" },
+    "SL":  { "school_major": "기호", "school_minor": "외국어", "color_key": "etc", "brief": "알파벳 등 외국어 표기" },
+    "SH":  { "school_major": "기호", "school_minor": "한자", "color_key": "etc", "brief": "한자 표기" },
+    "SN":  { "school_major": "기호", "school_minor": "숫자", "color_key": "etc", "brief": "아라비아 숫자" },
+    "Z_CODA": { "school_major": "어미", "school_minor": "덧붙은 받침(분석 보조)", "color_key": "etc", "brief": "구어 표기에서 분리된 종성" },
+    "Z_SIOT": { "school_major": "접사", "school_minor": "사이시옷", "color_key": "affix", "brief": "합성명사 결합 시 나타나는 사이시옷" }
+  },
+  "ep_subtypes": {
+    "시": { "subtype": "선어말어미(주체높임)", "category": "분리적 선어말어미", "order": 1, "note": "수업 Week4 기준: 주체높임 '–시–' (결합 순서 1)" },
+    "으시": { "subtype": "선어말어미(주체높임)", "category": "분리적 선어말어미", "order": 1, "note": "자음 어간 뒤 주체높임 '–으시–'" },
+    "었": { "subtype": "선어말어미(과거 시제)", "category": "분리적 선어말어미", "order": 2, "note": "수업 Week4 기준: 과거 시제 '–었–' (결합 순서 2)" },
+    "았": { "subtype": "선어말어미(과거 시제)", "category": "분리적 선어말어미", "order": 2, "note": "양성모음 어간 뒤 과거 시제 '–았–'" },
+    "였": { "subtype": "선어말어미(과거 시제)", "category": "분리적 선어말어미", "order": 2, "note": "'하-' 뒤 과거 시제 '–였–'" },
+    "겠": { "subtype": "선어말어미(추측·양태)", "category": "분리적 선어말어미", "order": 3, "note": "선어말어미 배열: 시제(-었-) 뒤 추측·양태 '–겠–'" },
+    "는": { "subtype": "선어말어미(현재 시제)", "category": "분리적 선어말어미", "order": 2, "note": "수업 Week4 기준: 현재 시제 '–는–' (결합 순서 2)" },
+    "ㄴ": { "subtype": "선어말어미(현재 시제)", "category": "분리적 선어말어미", "order": 2, "note": "모음 어간 뒤 현재 시제 '–ㄴ–'" },
+    "옵": { "subtype": "선어말어미(공손·겸양)", "category": "분리적 선어말어미", "order": 4, "note": "공손·겸양 선어말어미 '–옵–' (배열 순서 4)" },
+    "사옵": { "subtype": "선어말어미(공손·겸양)", "category": "분리적 선어말어미", "order": 4, "note": "한국민족문화대백과 기준: 겸양·공손 선어말어미 '–사옵–'" },
+    "더": { "subtype": "선어말어미(회상)", "category": "교착적 선어말어미", "order": 5, "note": "한국민족문화대백과·수업 Week4 기준: 회상 선어말어미 '–더–' (배열 순서 5)" },
+    "느": { "subtype": "선어말어미(현재/진행)", "category": "교착적 선어말어미", "order": 4, "note": "수업 Week4 기준: 교착적 선어말어미 '–느–'" },
+    "리": { "subtype": "선어말어미(추측)", "category": "교착적 선어말어미", "order": 5, "note": "수업 Week4 기준: 교착적 선어말어미 '–리–'" }
+  }
+}

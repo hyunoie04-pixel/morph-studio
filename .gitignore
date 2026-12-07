@@ -1,0 +1,21 @@
+# 비밀 키 및 환경 파일 (절대 커밋 금지)
+.env
+.env.local
+.env.*.local
+client_secret*.json
+data/knowledge_state.json
+
+# Python 가상환경 및 캐시
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 원본 말뭉치 / 유료 논문 (재배포 금지)
+data/corpus_raw/
+*.pdf
+
+# OS / IDE
+.DS_Store
+Thumbs.db
