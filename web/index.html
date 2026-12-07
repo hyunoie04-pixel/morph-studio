@@ -1808,6 +1808,13 @@
     const state = {
       serverLive: false,
       staticBundle: null,
+      tagMap: null,
+      overrideRules: null,
+      kiwiWorker: null,
+      kiwiWasmReady: false,
+      kiwiWasmLoading: false,
+      kiwiWasmError: null,
+      pendingAnalyzeText: null,
       apiBase: window.location.protocol.startsWith("http") ? "" : "http://127.0.0.1:8000",
       geminiLive: false,
       splitPresentEp: false,
@@ -1842,14 +1849,25 @@
       } catch {
         state.serverLive = false;
         try {
-          const sb = await fetch("data/static_bundle.json");
-          if (sb.ok) state.staticBundle = await sb.json();
+          const [sb, tm, ov] = await Promise.all([
+            fetch("data/static_bundle.json").then((r) => (r.ok ? r.json() : null)),
+            fetch("data/tag_map.json").then((r) => (r.ok ? r.json() : null)),
+            fetch("data/override_rules.json").then((r) => (r.ok ? r.json() : null)),
+          ]);
+          if (sb) state.staticBundle = sb;
+          if (tm) state.tagMap = tm;
+          if (ov) state.overrideRules = ov;
         } catch { /* fallback inline */ }
-        const isHosted = window.location.hostname.includes("github.io") || window.location.protocol === "https:";
-        if (state.staticBundle) {
+
+        if (window.location.protocol.startsWith("http")) {
+          statusEl.classList.remove("live");
+          statusText.textContent = "Kiwi WASM 로딩 중...";
+          banner.innerHTML = `<div><strong>브라우저 내장 Kiwi WASM 엔진을 불러오는 중입니다</strong> (최초 1회 약 3~6초 소요). 로딩이 끝나면 GitHub Pages에서도 어떤 한국어 문장이든 실시간 형태소 분석이 가능합니다!</div>`;
+          banner.classList.add("visible");
+          initKiwiWasmWorker();
+        } else if (state.staticBundle) {
           statusEl.classList.add("live");
-          statusText.textContent = isHosted ? "웹 배포판 · Kiwi 19문장" : "정적 모드 · Kiwi 19문장";
-          banner.innerHTML = `<div><strong>형태소 스튜디오 웹 배포판</strong> — Kiwi 사전 분석 19문장, 16개 단계별 연습 문항, 논문 기준 검증 스냅샷, 오답 노트, Flow BGM을 바로 체험할 수 있어요. <em>(임의의 새 문장 실시간 분석·파일 업로드는 로컬 <code>run_app.bat</code>에서 지원)</em></div>`;
+          statusText.textContent = "로컬 파일 모드 · 19문장";
           banner.classList.add("visible");
         } else {
           statusEl.classList.remove("live");
@@ -1857,6 +1875,175 @@
           banner.classList.add("visible");
         }
       }
+    }
+
+    /* =========================================================================
+       4B. Browser-Native Kiwi WASM Engine + School-Grammar Mapper
+       ========================================================================= */
+    const _JAMO_MAP = {
+      "\u11a8":"ㄱ","\u11a9":"ㄲ","\u11aa":"ㄳ","\u11ab":"ㄴ","\u11ac":"ㄵ","\u11ad":"ㄶ","\u11ae":"ㄷ","\u11af":"ㄹ",
+      "\u11b0":"ㄺ","\u11b1":"ㄻ","\u11b2":"ㄼ","\u11b3":"ㄽ","\u11b4":"ㄾ","\u11b5":"ㄿ","\u11b6":"ㅀ","\u11b7":"ㅁ",
+      "\u11b8":"ㅂ","\u11b9":"ㅄ","\u11ba":"ㅅ","\u11bb":"ㅆ","\u11bc":"ㅇ","\u11bd":"ㅈ","\u11be":"ㅊ","\u11bf":"ㅋ",
+      "\u11c0":"ㅌ","\u11c1":"ㅍ","\u11c2":"ㅎ","\u1100":"ㄱ","\u1101":"ㄲ","\u1102":"ㄴ","\u1103":"ㄷ","\u1104":"ㄸ",
+      "\u1105":"ㄹ","\u1106":"ㅁ","\u1107":"ㅂ","\u1108":"ㅃ","\u1109":"ㅅ","\u110a":"ㅆ","\u110b":"ㅇ","\u110c":"ㅈ",
+      "\u110d":"ㅉ","\u110e":"ㅊ","\u110f":"ㅋ","\u1110":"ㅌ","\u1111":"ㅍ","\u1112":"ㅎ"
+    };
+    const _PUNCT_TAGS = new Set(["SF","SP","SS","SSO","SSC","SE","SO","SW"]);
+    let _wasmReqId = 0;
+    const _wasmResolvers = new Map();
+
+    function normalizeJamoJs(str) {
+      return String(str || "").replace(/[\u1100-\u1112\u11a8-\u11c2]/g, (ch) => _JAMO_MAP[ch] || ch);
+    }
+
+    function initKiwiWasmWorker() {
+      if (state.kiwiWorker || state.kiwiWasmLoading) return;
+      state.kiwiWasmLoading = true;
+      const statusEl = document.getElementById("engine-status");
+      const statusText = document.getElementById("engine-status-text");
+      const banner = document.getElementById("offline-banner");
+      try {
+        const worker = new Worker("kiwi-worker.js", { type: "module" });
+        state.kiwiWorker = worker;
+        worker.addEventListener("message", (e) => {
+          const msg = e.data || {};
+          if (msg.type === "progress") {
+            statusText.textContent = msg.message || "Kiwi WASM 로딩 중...";
+          } else if (msg.type === "ready") {
+            state.kiwiWasmReady = true;
+            state.kiwiWasmLoading = false;
+            statusEl.classList.add("live");
+            statusText.textContent = "Kiwi WASM 실시간 분석";
+            banner.classList.remove("visible");
+            if (state.pendingAnalyzeText) {
+              state.pendingAnalyzeText = null;
+              runAnalyze();
+            }
+          } else if (msg.type === "error") {
+            state.kiwiWasmLoading = false;
+            state.kiwiWasmError = msg.message;
+            statusEl.classList.add("live");
+            statusText.textContent = "웹 배포판 · 19문장 내장";
+            banner.innerHTML = `<div><strong>Kiwi 사전 분석 19문장 모드</strong>로 동작 중입니다. (브라우저 WASM 로드 실패: ${escapeHtml(msg.message || "")})</div>`;
+          } else if (msg.type === "tokenize_result") {
+            const p = _wasmResolvers.get(msg.id);
+            if (p) { _wasmResolvers.delete(msg.id); p.resolve(msg.tokens); }
+          } else if (msg.type === "tokenize_error") {
+            const p = _wasmResolvers.get(msg.id);
+            if (p) { _wasmResolvers.delete(msg.id); p.reject(new Error(msg.message)); }
+          }
+        });
+        worker.addEventListener("error", (err) => {
+          state.kiwiWasmLoading = false;
+          state.kiwiWasmError = err.message || "Worker error";
+          statusText.textContent = "웹 배포판 · 19문장 내장";
+        });
+        worker.postMessage({ type: "init" });
+      } catch (err) {
+        state.kiwiWasmLoading = false;
+        state.kiwiWasmError = err.message;
+      }
+    }
+
+    function tokenizeWithWasm(text) {
+      return new Promise((resolve, reject) => {
+        if (!state.kiwiWorker || !state.kiwiWasmReady) {
+          reject(new Error("Kiwi WASM not ready"));
+          return;
+        }
+        const id = ++_wasmReqId;
+        _wasmResolvers.set(id, { resolve, reject });
+        state.kiwiWorker.postMessage({ type: "tokenize", id, text });
+      });
+    }
+
+    function mapKiwiTokensToSchoolGrammar(text, rawTokens, splitPresentEp) {
+      const cleaned = text.trim();
+      const tagInfo = (state.tagMap && state.tagMap.tags) || {};
+      const epSubtypes = (state.tagMap && state.tagMap.ep_subtypes) || {};
+      const splitRules = new Map(
+        ((state.overrideRules && state.overrideRules.split_ef_to_ep_ef) || []).map((r) => [`${r.pattern_form}|${r.pattern_tag}`, r])
+      );
+      const compoundNotes = (state.overrideRules && state.overrideRules.compound_verb_notes) || {};
+      const debateTags = (state.overrideRules && state.overrideRules.school_debate_tags) || {};
+
+      function mapOne(form, tag, start, len, extraNote = null) {
+        const baseTag = tag.includes("-") ? tag.split("-")[0] : tag;
+        const info = tagInfo[tag] || tagInfo[baseTag] || {
+          school_major: "기타", school_minor: tag, color_key: "etc", brief: "기타 형태소"
+        };
+        let schoolMinor = info.school_minor;
+        let epMeta = null;
+        if (baseTag === "EP" && epSubtypes[form]) {
+          epMeta = epSubtypes[form];
+          schoolMinor = epMeta.subtype;
+        }
+        const notes = [];
+        if (extraNote) notes.push(extraNote);
+        if (epMeta && epMeta.note) notes.push(epMeta.note);
+        if ((baseTag === "VV" || baseTag === "VA") && compoundNotes[form]) notes.push(compoundNotes[form]);
+        if (debateTags[baseTag]) notes.push(debateTags[baseTag]);
+        return {
+          form, kiwi_tag: tag, base_tag: baseTag,
+          school_major: info.school_major, school_minor: schoolMinor,
+          color_key: info.color_key, brief: info.brief,
+          ep_category: epMeta ? epMeta.category : null,
+          ep_order: epMeta ? epMeta.order : null,
+          notes, start, len, is_punct: _PUNCT_TAGS.has(baseTag),
+        };
+      }
+
+      const morphemes = [];
+      const debateNotices = [];
+      for (const tok of rawTokens) {
+        const normForm = normalizeJamoJs(tok.str);
+        const start = tok.position ?? 0;
+        const len = tok.length ?? normForm.length;
+        const rule = splitRules.get(`${normForm}|${tok.tag}`);
+        if (rule) {
+          if (rule.debate_note && !debateNotices.includes(rule.debate_note)) debateNotices.push(rule.debate_note);
+          if (splitPresentEp) {
+            for (const sub of rule.school_tokens) {
+              morphemes.push(mapOne(normalizeJamoJs(sub.form), sub.tag, start, len, sub.note || null));
+            }
+            continue;
+          }
+        }
+        morphemes.push(mapOne(normForm, tok.tag, start, len));
+      }
+
+      const eojeolSpans = [];
+      const re = /\S+/g;
+      let match;
+      while ((match = re.exec(cleaned)) !== null) {
+        eojeolSpans.push({ start: match.index, end: match.index + match[0].length, surface: match[0] });
+      }
+
+      const eojeols = [];
+      const epSequences = [];
+      eojeolSpans.forEach((sp, idx) => {
+        const eMorphs = morphemes.filter((m) => m.start >= sp.start && m.start < sp.end);
+        const eps = eMorphs.filter((m) => m.base_tag === "EP");
+        if (eps.length) {
+          epSequences.push({
+            eojeol: sp.surface,
+            ep_chain: eps.map((ep) => ({
+              form: ep.form, minor: ep.school_minor, category: ep.ep_category, order: ep.ep_order
+            })),
+          });
+        }
+        eojeols.push({ index: idx, surface: sp.surface, morphemes: eMorphs });
+      });
+
+      const summary = {};
+      const contentForms = [];
+      for (const m of morphemes) {
+        if (!m.is_punct) {
+          contentForms.push(m.form);
+          summary[m.school_major] = (summary[m.school_major] || 0) + 1;
+        }
+      }
+      return { text: cleaned, eojeols, morphemes, content_forms: contentForms, summary, ep_sequences: epSequences, debate_notices: debateNotices };
     }
 
     /* =========================================================================
@@ -1883,6 +2070,13 @@
         } catch { /* fallback below */ }
       }
 
+      if (!result && state.kiwiWasmReady) {
+        try {
+          const rawTokens = await tokenizeWithWasm(text);
+          result = mapKiwiTokensToSchoolGrammar(text, rawTokens, state.splitPresentEp);
+        } catch { /* fallback below */ }
+      }
+
       if (!result && state.staticBundle) {
         const map = state.splitPresentEp
           ? state.staticBundle.preanalyzed_split
@@ -1891,6 +2085,12 @@
       }
 
       if (!result) {
+        if (state.kiwiWasmLoading) {
+          state.pendingAnalyzeText = text;
+          document.getElementById("analyze-summary").textContent = "Kiwi WASM 엔진을 불러오는 중이에요(최초 1회 약 3~6초). 완료되면 방금 입력하신 문장을 자동으로 분석해 드릴게요!";
+          btn.disabled = false;
+          return;
+        }
         result = FALLBACK_DATA.preanalyzed[text] || buildOfflinePseudoAnalysis(text);
       }
 
