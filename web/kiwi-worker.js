@@ -35,6 +35,7 @@ async function initEngine() {
     kiwiInstance = await builder.build({
       modelFiles,
       modelType: "cong",
+      integrateAllomorph: false,
       loadDefaultDict: true,
       loadTypoDict: true,
       loadMultiDict: false,

@@ -1,0 +1,20 @@
+# 비밀 키·인증·로컬 전용 파일 (Docker 이미지 포함 금지)
+.env
+.env.*
+!.env.example
+client_secret*.json
+data/knowledge_state.json
+
+# 가상환경·캐시·테스트·Git
+.venv/
+venv/
+.git/
+.github/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 정적 배포 전용 대용량 자산·임시 파일
+screenshots/
+web/kiwi-model/
+*.pdf

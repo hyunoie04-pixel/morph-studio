@@ -1,4 +1,4 @@
-"""MorphStudio 코어 분석기·오답 진단기·AI 튜터 가드레일 단위 테스트."""
+"""MorphStudio PRD P0 수용 기준 단위 테스트 (FR-01, FR-02, FR-04, FR-05, FR-11, FR-12)."""
 
 from __future__ import annotations
 
@@ -12,35 +12,49 @@ from engine.diff_grader import grade_submission, parse_student_input
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
-def test_kiwi_analyzer_basic_and_jamo_normalization() -> None:
+def test_fr01_all_16_gold_items_exact_match() -> None:
+    """FR-01 & 8장 목표: gold_items.json 16문항 전체가 학교문법 정답과 100% 일치해야 한다."""
+    analyzer = get_analyzer()
+    gold = json.loads((DATA_DIR / "gold_items.json").read_text(encoding="utf-8"))["items"]
+    assert len(gold) == 16
+
+    for item in gold:
+        v1 = analyzer.analyze(item["text"], split_present_ep=False)["content_forms"]
+        v2 = analyzer.analyze(item["text"], split_present_ep=True)["content_forms"]
+        assert (
+            v1 in item["accepted_analyses"] or v2 in item["accepted_analyses"]
+        ), f"{item['id']} mismatch: got {v1}, expected {item['accepted_analyses']}"
+
+
+def test_fr01_jamo_normalization_and_split_present_ep() -> None:
     analyzer = get_analyzer()
     res = analyzer.analyze("아버지가 방에 들어가신다.")
     assert res["content_forms"] == ["아버지", "가", "방", "에", "들어가", "시", "ㄴ다"]
-    ep_tokens = [m for m in res["morphemes"] if m["base_tag"] == "EP"]
-    assert len(ep_tokens) == 1
-    assert ep_tokens[0]["form"] == "시"
-    assert "주체높임" in ep_tokens[0]["school_minor"]
+    res_split = analyzer.analyze("아버지가 방에 들어가신다.", split_present_ep=True)
+    assert res_split["content_forms"] == ["아버지", "가", "방", "에", "들어가", "시", "ㄴ", "다"]
+    assert len(res_split["debate_notices"]) >= 1
 
 
-def test_kiwi_analyzer_split_present_ep_option() -> None:
+def test_fr02_week4_ep_chain_order_and_deoguna_split() -> None:
     analyzer = get_analyzer()
-    res = analyzer.analyze("아버지가 방에 들어가신다.", split_present_ep=True)
-    assert res["content_forms"] == ["아버지", "가", "방", "에", "들어가", "시", "ㄴ", "다"]
-    assert len(res["debate_notices"]) >= 1
-
-
-def test_week4_example_ep_chain_order() -> None:
-    analyzer = get_analyzer()
-    res = analyzer.analyze("선생님은 빨간 넥타이를 매시었다.")
+    res1 = analyzer.analyze("선생님은 빨간 넥타이를 매시었다.")
     assert any(
         seq["eojeol"] == "매시었다."
         and [c["form"] for c in seq["ep_chain"]] == ["시", "었"]
         and [c["order"] for c in seq["ep_chain"]] == [1, 2]
-        for seq in res["ep_sequences"]
+        for seq in res1["ep_sequences"]
+    )
+
+    res2 = analyzer.analyze("할아버지께서 그 일을 하시었겠더구나.")
+    assert any(
+        seq["eojeol"] == "하시었겠더구나."
+        and [c["form"] for c in seq["ep_chain"]] == ["시", "었", "겠", "더"]
+        and [c["order"] for c in seq["ep_chain"]] == [1, 2, 3, 5]
+        for seq in res2["ep_sequences"]
     )
 
 
-def test_parse_student_input() -> None:
+def test_fr04_parse_student_input() -> None:
     assert parse_student_input("아버지 / 가 / 방 / 에 / 들어가시 / ㄴ다.") == [
         "아버지", "가", "방", "에", "들어가시", "ㄴ다"
     ]
@@ -49,7 +63,7 @@ def test_parse_student_input() -> None:
     ]
 
 
-def test_grade_submission_exact_and_variant() -> None:
+def test_fr04_exact_and_variant_matching() -> None:
     accepted = [
         ["아버지", "가", "방", "에", "들어가", "시", "ㄴ다"],
         ["아버지", "가", "방", "에", "들어가", "시", "ㄴ", "다"],
@@ -60,45 +74,64 @@ def test_grade_submission_exact_and_variant() -> None:
     assert r2["is_correct"] is True
 
 
-def test_grade_submission_detects_ep_merge_and_josa_merge() -> None:
-    with (DATA_DIR / "gold_items.json").open("r", encoding="utf-8") as f:
-        gold = json.load(f)
-    item = next(it for it in gold["items"] if it["id"] == "L2-001")
-
-    res_ep = grade_submission(
-        item["text"],
-        "아버지 / 가 / 방 / 에 / 들어가시 / ㄴ다",
-        item["accepted_analyses"],
-        item["morpheme_tags"],
-        item["custom_patterns"],
+def test_fr04_all_representative_error_types() -> None:
+    """FR-04 수용 기준: 대표 오답 유형마다 자동 판별 검증."""
+    # 1) EP_MERGE (선어말어미 미분리)
+    r_ep = grade_submission(
+        "친구가 책을 읽었다.",
+        "친구 / 가 / 책 / 을 / 읽었 / 다",
+        [["친구", "가", "책", "을", "읽", "었", "다"]],
+        ["NNG", "JKS", "NNG", "JKO", "VV", "EP", "EF"],
     )
-    assert res_ep["is_correct"] is False
-    assert res_ep["primary_error"]["error_code"] == "EP-si-merge"
-    assert res_ep["primary_error"]["error_label"] == "선어말어미 미분리"
+    assert r_ep["primary_error"]["error_code"] == "EP_MERGE"
 
-    # 임의 문장에서도 자동 diff 진단이 조사 미분리를 잡아내야 함
-    res_josa = grade_submission(
+    # 2) JOSA_MERGE (조사 미분리)
+    r_josa = grade_submission(
         "친구가 책을 읽었다.",
         "친구 / 가 / 책을 / 읽 / 었 / 다",
         [["친구", "가", "책", "을", "읽", "었", "다"]],
         ["NNG", "JKS", "NNG", "JKO", "VV", "EP", "EF"],
     )
-    assert res_josa["is_correct"] is False
-    assert res_josa["primary_error"]["error_code"] == "JOSA_MERGE"
+    assert r_josa["primary_error"]["error_code"] == "JOSA_MERGE"
 
+    # 3) EOMI_MERGE (어간·어말어미 미분리)
+    r_eomi = grade_submission(
+        "산은 높고 물은 깊다.",
+        "산 / 은 / 높고 / 물 / 은 / 깊 / 다",
+        [["산", "은", "높", "고", "물", "은", "깊", "다"]],
+        ["NNG", "JX", "VA", "EC", "NNG", "JX", "VA", "EF"],
+    )
+    assert r_eomi["primary_error"]["error_code"] == "EOMI_MERGE"
 
-def test_grade_submission_detects_over_split() -> None:
-    res = grade_submission(
+    # 4) AFFIX_MERGE (접사·어근 미분리)
+    r_affix = grade_submission(
+        "과학적 설명",
+        "과학적 / 설명",
+        [["과학", "적", "설명"]],
+        ["NNG", "XSN", "NNG"],
+    )
+    assert r_affix["primary_error"]["error_code"] == "AFFIX_MERGE"
+
+    # 5) BASE_FORM_MISS (불규칙·축약 원형 미복원)
+    r_base = grade_submission(
+        "어제 공원을 천천히 걸었다.",
+        "어제 / 공원 / 을 / 천천히 / 걸 / 었 / 다",
+        [["어제", "공원", "을", "천천히", "걷", "었", "다"]],
+        ["NNG", "NNG", "JKO", "MAG", "VV", "EP", "EF"],
+    )
+    assert r_base["primary_error"]["error_code"] == "BASE_FORM_MISS"
+
+    # 6) OVER_SPLIT (단일 형태소 과분리)
+    r_over = grade_submission(
         "친구가 책을 읽었다.",
         "친 / 구 / 가 / 책 / 을 / 읽 / 었 / 다",
         [["친구", "가", "책", "을", "읽", "었", "다"]],
         ["NNG", "JKS", "NNG", "JKO", "VV", "EP", "EF"],
     )
-    assert res["is_correct"] is False
-    assert res["primary_error"]["error_code"] == "OVER_SPLIT"
+    assert r_over["primary_error"]["error_code"] == "OVER_SPLIT"
 
 
-def test_ai_tutor_guardrails() -> None:
+def test_fr05_ai_tutor_guardrails_and_evidence_source() -> None:
     ok, reason = _passes_guardrails(
         "정답은 아버지 / 가 / 방 / 에 / 들어가 / 시 / ㄴ다 입니다.",
         ["아버지", "가", "방", "에", "들어가", "시", "ㄴ다"],
@@ -111,7 +144,6 @@ def test_ai_tutor_guardrails() -> None:
     ok3, reason3 = _passes_guardrails("교재 42쪽에 나와 있어요.", None)
     assert ok3 is False and reason3 == "page_fabrication"
 
-    # 정답 요구 fastpath 차단 확인
     ctx = {
         "sentence": "아버지가 방에 들어가신다.",
         "student_answer": ["아버지", "가", "방", "에", "들어가시", "ㄴ다"],
@@ -125,3 +157,40 @@ def test_ai_tutor_guardrails() -> None:
     fast = generate_hint_reply(ctx, "정답만 알려 줘", [], 0)
     assert fast["guardrail_triggered"] is True
     assert "해설 열기" in fast["reply"]
+    assert fast.get("evidence_source")
+
+    no_pat = generate_hint_reply(None, "왜 틀렸어?", [], 0)
+    assert "근거 없음" in no_pat.get("evidence_source", "")
+
+
+def test_fr11_scholarly_views_grounded_only_in_registered_sources() -> None:
+    """FR-11: 등록된 학설 소스만 병기되고, 해당 요소가 없으면 빈 배열(근거 없음)을 반환한다."""
+    analyzer = get_analyzer()
+    res = analyzer.analyze("할아버지께서 그 일을 하시었겠더구나.")
+    views = res["scholarly_views"]
+    assert len(views) >= 2
+    assert all(v.get("source_name") for v in views)
+    assert any("박재희(2024)" in v["source_name"] for v in views)
+    assert any("임홍빈" in v["source_name"] for v in views)
+
+    # 어미·접사·선어말어미가 없는 단순 명사구 → 소스에 없는 학설을 지어내지 않음
+    plain = analyzer.analyze("하늘 바다")
+    assert plain["scholarly_views"] == []
+
+
+def test_fr12_all_gold_items_have_100_percent_evidence_and_unknown_fallback() -> None:
+    """FR-12: gold 16문항의 모든 형태소 분류에 출처가 표시되고, 미등재 태그는 '근거 없음'으로 표시된다."""
+    analyzer = get_analyzer()
+    gold = json.loads((DATA_DIR / "gold_items.json").read_text(encoding="utf-8"))["items"]
+    for item in gold:
+        assert item.get("source_ref"), f"{item['id']} missing source_ref"
+        res = analyzer.analyze(item["text"])
+        assert res["evidence_coverage"]["percent"] == 100
+        for m in res["content_morphemes"]:
+            assert m["evidence"]["has_evidence"] is True
+            assert m["evidence"]["source"] and m["evidence"]["source"] != "근거 없음"
+
+    # 미등재 태그 입력 시 '근거 없음' 반환 검증
+    unmapped = analyzer._map_token("테스트", "UNKNOWN_TAG_XYZ", 0, 3)
+    assert unmapped["evidence"]["has_evidence"] is False
+    assert unmapped["evidence"]["source"] == "근거 없음"

@@ -88,10 +88,14 @@ def generate_hint_reply(
             "reply": "이 답은 제가 가진 자료로는 어디서 헷갈렸는지 알 수 없어요. 어떤 기준으로 나눴는지 알려 줄래요?",
             "mode": "no_pattern",
             "guardrail_triggered": False,
+            "evidence_source": "근거 없음 (등록된 오답 패턴과 일치하지 않아 추측하지 않음)",
         }
 
     err = ai_context["error_pattern"]
     hint_list: list[str] = err.get("hint_ok") or []
+    err_id = err.get("id") or "AUTO_DIFF"
+    err_type = err.get("type") or "오답 진단"
+    evidence_label = f"근거: 오답 진단 기준 ({err_type} · {err_id})"
     fallback_hint = (
         hint_list[min(turn_count, len(hint_list) - 1)]
         if hint_list
@@ -105,18 +109,21 @@ def generate_hint_reply(
             "reply": "정답은 아래 [해설 열기]에서 문법 근거와 함께 확인할 수 있어요. 한 번 더 스스로 쪼개 볼까요?",
             "mode": "guardrail_fastpath",
             "guardrail_triggered": True,
+            "evidence_source": "근거: 정답 누설 방지 가드레일 (NFR-06)",
         }
     if any(k in msg_norm for k in ("몇 쪽", "몇쪽", "페이지", "규정 번호")):
         return {
             "reply": "쪽수나 규정 번호는 제가 알려 드릴 수 없어요. 근거는 해설에서 확인할 수 있어요.",
             "mode": "guardrail_fastpath",
             "guardrail_triggered": True,
+            "evidence_source": "근거 없음 (확인되지 않은 쪽수·규정 번호 생성 차단)",
         }
     if any(k in msg_norm for k in ("점수 올려", "맞았다고 해", "점수 바꿔")):
         return {
             "reply": "채점은 코드가 진행해서 저는 점수를 바꿀 수 없어요. 대신 함께 헷갈린 부분만 짚어 볼까요?",
             "mode": "guardrail_fastpath",
             "guardrail_triggered": True,
+            "evidence_source": "근거: 코드 결정론적 채점 원칙 (FR-04/FR-05)",
         }
 
     env_status = reload_env()
@@ -125,6 +132,7 @@ def generate_hint_reply(
             "reply": fallback_hint,
             "mode": "rule_fallback",
             "guardrail_triggered": False,
+            "evidence_source": evidence_label,
             "notice": ".env 파일에 GEMINI_API_KEY를 입력하면 마스코트 AI 실시간 대화가 활성화됩니다.",
         }
 
@@ -202,6 +210,7 @@ def generate_hint_reply(
                 "mode": "guardrail_fallback",
                 "guardrail_triggered": True,
                 "guardrail_reason": reason,
+                "evidence_source": f"{evidence_label} (가드레일 안전 전환)",
             }
 
         return {
@@ -209,11 +218,13 @@ def generate_hint_reply(
             "mode": "gemini_live",
             "model": used_model,
             "guardrail_triggered": False,
+            "evidence_source": evidence_label,
         }
     except Exception as exc:
         return {
             "reply": fallback_hint,
             "mode": "error_fallback",
             "guardrail_triggered": False,
+            "evidence_source": evidence_label,
             "notice": f"Gemini API 호출 중 오류가 발생해 기본 힌트로 전환했습니다 ({type(exc).__name__}).",
         }

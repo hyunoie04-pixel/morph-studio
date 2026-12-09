@@ -1089,6 +1089,134 @@
     .kb-status-msg.err { background: var(--error-soft);   color: var(--error-ink); }
     .kb-status-msg.info{ background: var(--blue-soft);    color: var(--blue-hover); }
 
+    /* ===== FR-11 Side-by-Side Comparison (School Grammar vs Scholarly Theories) ===== */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .compare-col {
+      min-width: 0;
+    }
+    .col-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .col-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .col-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .theory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .theory-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+    }
+    .theory-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+    .theory-source {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--blue-soft);
+      color: var(--blue-hover);
+      margin-bottom: 8px;
+    }
+    .theory-summary {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.58;
+      margin-bottom: 10px;
+    }
+    .theory-hl-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .theory-hl-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .theory-hl-chip strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+    .theory-empty {
+      padding: 20px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-subtle);
+      border: 1px dashed #CBD5E1;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .evidence-row {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .evidence-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      color: var(--success-ink);
+      flex-shrink: 0;
+    }
+    .evidence-tag.none {
+      background: var(--bg-canvas);
+      color: var(--ink-muted);
+    }
+    .chat-evidence {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(0, 27, 55, 0.08);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    @media (max-width: 860px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
     /* Confetti Canvas */
     #confetti-canvas {
       position: fixed;
@@ -1225,8 +1353,11 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">분석 결과</h3>
-            <p id="analyze-summary" class="card-sub">형태소 블록을 클릭하면 학교문법 정의와 학설 메모를 확인할 수 있어요.</p>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 class="card-title">분석 결과 · 학교문법 &amp; 국어학 학설 병기</h3>
+              <span id="evidence-rate-pill" class="status-pill live">근거 표시율 100%</span>
+            </div>
+            <p id="analyze-summary" class="card-sub">형태소 블록을 클릭하면 학교문법 정의와 근거 출처를 확인할 수 있어요.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="verify-criteria-btn" class="btn-ghost-blue">
@@ -1250,18 +1381,35 @@
           <span class="legend-item ck-mod"><span class="legend-dot"></span>수식·독립언</span>
         </div>
 
-        <div id="eojeol-grid" class="eojeol-grid" aria-live="polite"></div>
-
-        <div id="ep-banner" class="ep-banner"></div>
-
-        <div id="inspector-box" class="inspector-box" aria-live="polite">
-          <div class="inspector-head">
-            <span id="insp-form" class="inspector-form"></span>
-            <span id="insp-school" class="inspector-pill"></span>
-            <span id="insp-kiwi" class="status-pill"></span>
+        <div class="compare-grid">
+          <!-- Left Column: 학교문법 기준 -->
+          <div class="compare-col">
+            <div class="col-heading">
+              <span class="col-title">학교문법 기준 분석</span>
+              <span class="col-sub">수업 Week4 · 표준국어대사전</span>
+            </div>
+            <div id="eojeol-grid" class="eojeol-grid" aria-live="polite"></div>
+            <div id="ep-banner" class="ep-banner"></div>
+            <div id="inspector-box" class="inspector-box" aria-live="polite">
+              <div class="inspector-head">
+                <span id="insp-form" class="inspector-form"></span>
+                <span id="insp-school" class="inspector-pill"></span>
+                <span id="insp-kiwi" class="status-pill"></span>
+              </div>
+              <p id="insp-brief" class="inspector-brief"></p>
+              <div id="insp-evidence" class="evidence-row"></div>
+              <div id="insp-notes" class="inspector-notes" style="margin-top:8px;"></div>
+            </div>
           </div>
-          <p id="insp-brief" class="inspector-brief"></p>
-          <div id="insp-notes" class="inspector-notes"></div>
+
+          <!-- Right Column: FR-11 국어학 학설 병기 (등록 문헌 근거 전용) -->
+          <div class="compare-col">
+            <div class="col-heading">
+              <span class="col-title">국어학 학설 병기</span>
+              <span class="col-sub">등록 소스 전용 · 우열 단정 안 함</span>
+            </div>
+            <div id="scholarly-list" class="theory-list" aria-live="polite"></div>
+          </div>
         </div>
 
         <!-- Criteria Document Verification Result -->
@@ -1332,6 +1480,10 @@
         <div id="item-selector" class="item-selector-row" aria-label="문항 번호 선택"></div>
 
         <div class="prompt-sentence-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="status-pill live" style="font-size:11.5px;">채점 기준: 학교문법 (복수 허용 포함)</span>
+            <span id="practice-source-pill" class="status-pill" style="font-size:11.5px;"></span>
+          </div>
           <div id="practice-sentence" class="prompt-sentence"></div>
           <div id="practice-tags" class="focus-tag-list"></div>
         </div>
@@ -1375,7 +1527,7 @@
               <input id="chat-input" class="toss-input" style="min-height:44px;font-size:14.5px;" type="text" placeholder="헷갈리는 점이나 내 생각을 말해 보세요..." aria-label="마스코트에게 질문하기" />
               <button id="chat-send-btn" class="btn-primary" style="min-height:44px;padding:0 18px;font-size:14px;">보내기</button>
             </div>
-            <p class="tutor-footer-note">AI는 질문만 해요. 정확한 문법 근거는 [해설 열기]에서 확인하세요. 채점은 AI가 하지 않아요.</p>
+            <p class="tutor-footer-note">AI는 질문만 하며 채점은 코드가 진행합니다. 오답 기록은 이 브라우저(localStorage)에만 저장되며, AI 힌트·기준 문서 검증 요청 시 입력 문장이 Google Gemini API로 전송됩니다.</p>
           </div>
 
           <!-- Explanation Box -->
@@ -1957,20 +2109,91 @@
       });
     }
 
+    function buildScholarlyViewsJs(morphemes) {
+      const content = morphemes.filter((m) => !m.is_punct);
+      if (!content.length) return [];
+      const views = [];
+      const eps = content.filter((m) => m.base_tag === "EP");
+      const eomis = content.filter((m) => ["EF", "EC", "ETM", "ETN"].includes(m.base_tag));
+      const affixes = content.filter((m) => ["XSN", "XSV", "XSA", "XSM"].includes(m.base_tag));
+      const ecs = content.filter((m) => m.base_tag === "EC");
+      const vxs = content.filter((m) => m.base_tag === "VX");
+
+      if (eps.length || eomis.length) {
+        const hl = [];
+        for (const m of content) {
+          if (m.base_tag === "EP") hl.push({ form: m.form, label: "어미 체계 제외(교착 요소)" });
+          else if (m.base_tag === "EF") hl.push({ form: m.form, label: "연속체·정동사 극(종결)" });
+          else if (m.base_tag === "ETM" || m.base_tag === "ETN") hl.push({ form: m.form, label: "연속체·관형/명사형 구간" });
+          else if (m.base_tag === "EC") hl.push({ form: m.form, label: "연속체·연결/부동사 구간" });
+        }
+        const epStr = eps.map((e) => `-${e.form}-`).join(", ");
+        views.push({
+          id: "park-2024",
+          theory_name: "어말어미 연속체 학설 (박재희 2024)",
+          source_name: "박재희(2024), 「국어 어미 체계에 대한 재고」, 『어문연구』 120, 5-37쪽",
+          summary: eps.length
+            ? `학교문법은 ${epStr}을 '선어말어미'로 어미 체계에 포함하지만, 박재희(2024)는 수의적·중첩적인 선어말어미를 어미 체계에서 제외하고 어말어미만을 '선어말어미 공기 가능 여부(부동사↔정동사)' 연속체로 재분류합니다.`
+            : "박재희(2024)는 학교문법의 '비종결어미' 같은 중간 범주를 두지 않고, 어말어미를 선어말어미와의 공기 가능성에 따른 단일 연속체(부사형—연결—관형·명사형—종결)로 봅니다.",
+          highlights: hl,
+        });
+      }
+
+      if (eps.length || affixes.length) {
+        const hl = [
+          ...eps.map((m) => ({ form: m.form, label: "선어말어미(굴절) / 최현배: 보조어간" })),
+          ...affixes.map((m) => ({ form: m.form, label: "파생접사(어간 내부) / 학교문법 분리" })),
+        ];
+        views.push({
+          id: "im-encykorea",
+          theory_name: "보조어간론 vs 선어말어미론 (임홍빈 · 최현배)",
+          source_name: "임홍빈(2023), 한국민족문화대백과사전 「선어말어미」",
+          summary: "최현배(1959)의 보조어간론은 선어말 요소와 피동·사동 접미사를 모두 '보조어간'으로 묶었습니다. 반면 현행 학교문법(선어말어미론)은 어휘적 파생인 접미사와 굴절 요소인 선어말어미를 엄격히 구분합니다.",
+          highlights: hl,
+        });
+      }
+
+      if (eps.length || ecs.length || vxs.length) {
+        const hl = [];
+        for (const m of content) {
+          if (m.base_tag === "EP") {
+            const sub = ["시", "으시"].includes(m.form) ? "EPH(높임)" : (["었", "았", "였", "는", "ㄴ"].includes(m.form) ? "EPT(시제)" : "EP(양태·회상)");
+            hl.push({ form: m.form, label: `교육 세부: ${sub}` });
+          } else if (m.base_tag === "EC") hl.push({ form: m.form, label: "교육 세부: EC(대등·종속·보조 세분 필요)" });
+          else if (m.base_tag === "VX") hl.push({ form: m.form, label: "교육 세부: VXV/VXA(보조용언 오류 주의)" });
+          else if (m.base_tag === "EF") hl.push({ form: m.form, label: "교육 세부: EF(문형 세분)" });
+        }
+        views.push({
+          id: "kim-2021",
+          theory_name: "교육용 세부 품사·어미 분류 관점 (김철희 외 2021)",
+          source_name: "김철희 외(2021), 「한국어 교육을 위한 형태소 분석기의 조건과 향후 과제」, 『새국어교육』 129, 635-672쪽",
+          summary: "세종 태그 기반 분석기는 선어말어미(EP)·연결어미(EC)·종결어미(EF)를 단일 태그로 단순화해 교육 진단에 한계가 있으며, 특히 연결어미(25.16%)와 보조용언(15.6%)에서 오류가 집중됩니다.",
+          highlights: hl,
+        });
+      }
+      return views;
+    }
+
     function mapKiwiTokensToSchoolGrammar(text, rawTokens, splitPresentEp) {
       const cleaned = text.trim();
       const tagInfo = (state.tagMap && state.tagMap.tags) || {};
       const epSubtypes = (state.tagMap && state.tagMap.ep_subtypes) || {};
+      const alwaysSplitRules = new Map(
+        ((state.overrideRules && state.overrideRules.always_split_rules) || []).map((r) => [`${r.pattern_form}|${r.pattern_tag}`, r])
+      );
       const splitRules = new Map(
         ((state.overrideRules && state.overrideRules.split_ef_to_ep_ef) || []).map((r) => [`${r.pattern_form}|${r.pattern_tag}`, r])
       );
       const compoundNotes = (state.overrideRules && state.overrideRules.compound_verb_notes) || {};
       const debateTags = (state.overrideRules && state.overrideRules.school_debate_tags) || {};
+      const evSources = (state.overrideRules && state.overrideRules.evidence_sources) || {};
 
-      function mapOne(form, tag, start, len, extraNote = null) {
+      function mapOne(form, tag, start, len, extraNote = null, overrideSource = null) {
         const baseTag = tag.includes("-") ? tag.split("-")[0] : tag;
-        const info = tagInfo[tag] || tagInfo[baseTag] || {
-          school_major: "기타", school_minor: tag, color_key: "etc", brief: "기타 형태소"
+        const rawInfo = tagInfo[tag] || tagInfo[baseTag];
+        const isMapped = Boolean(rawInfo);
+        const info = rawInfo || {
+          school_major: "근거 없음", school_minor: `미분류(${tag})`, color_key: "etc", brief: "등록된 학교문법 매핑표에 없는 태그입니다."
         };
         let schoolMinor = info.school_minor;
         let epMeta = null;
@@ -1983,13 +2206,25 @@
         if (epMeta && epMeta.note) notes.push(epMeta.note);
         if ((baseTag === "VV" || baseTag === "VA") && compoundNotes[form]) notes.push(compoundNotes[form]);
         if (debateTags[baseTag]) notes.push(debateTags[baseTag]);
+
+        let evidence;
+        if (!isMapped) {
+          evidence = { has_evidence: false, source: "근거 없음", basis: `등록된 매핑표에 '${tag}' 태그 근거가 없습니다.` };
+        } else if (overrideSource) {
+          evidence = { has_evidence: true, source: overrideSource, basis: `보정 규칙 적용 ('-${form}-' 학교문법 분절)` };
+        } else if (baseTag === "EP" && epMeta) {
+          evidence = { has_evidence: true, source: evSources.EP || "국어문법 수업 Week4.pdf", basis: epMeta.note || `선어말어미 (순서 ${epMeta.order || "-"})` };
+        } else {
+          evidence = { has_evidence: true, source: evSources[baseTag] || evSources.DEFAULT || "학교문법 품사 매핑표 (표준국어대사전)", basis: `Kiwi 태그 ${tag} → 학교문법 매핑` };
+        }
+
         return {
           form, kiwi_tag: tag, base_tag: baseTag,
           school_major: info.school_major, school_minor: schoolMinor,
           color_key: info.color_key, brief: info.brief,
           ep_category: epMeta ? epMeta.category : null,
           ep_order: epMeta ? epMeta.order : null,
-          notes, start, len, is_punct: _PUNCT_TAGS.has(baseTag),
+          notes, evidence, start, len, is_punct: _PUNCT_TAGS.has(baseTag),
         };
       }
 
@@ -1999,12 +2234,22 @@
         const normForm = normalizeJamoJs(tok.str);
         const start = tok.position ?? 0;
         const len = tok.length ?? normForm.length;
+
+        const alwaysRule = alwaysSplitRules.get(`${normForm}|${tok.tag}`);
+        if (alwaysRule) {
+          if (alwaysRule.debate_note && !debateNotices.includes(alwaysRule.debate_note)) debateNotices.push(alwaysRule.debate_note);
+          for (const sub of alwaysRule.school_tokens) {
+            morphemes.push(mapOne(normalizeJamoJs(sub.form), sub.tag, start, len, sub.note || null, alwaysRule.source || null));
+          }
+          continue;
+        }
+
         const rule = splitRules.get(`${normForm}|${tok.tag}`);
         if (rule) {
           if (rule.debate_note && !debateNotices.includes(rule.debate_note)) debateNotices.push(rule.debate_note);
           if (splitPresentEp) {
             for (const sub of rule.school_tokens) {
-              morphemes.push(mapOne(normalizeJamoJs(sub.form), sub.tag, start, len, sub.note || null));
+              morphemes.push(mapOne(normalizeJamoJs(sub.form), sub.tag, start, len, sub.note || null, "국어문법 수업 Week4.pdf (현재시제 선어말어미 분리)"));
             }
             continue;
           }
@@ -2037,13 +2282,21 @@
 
       const summary = {};
       const contentForms = [];
+      let evidencedCount = 0;
       for (const m of morphemes) {
         if (!m.is_punct) {
           contentForms.push(m.form);
           summary[m.school_major] = (summary[m.school_major] || 0) + 1;
+          if (m.evidence && m.evidence.has_evidence) evidencedCount++;
         }
       }
-      return { text: cleaned, eojeols, morphemes, content_forms: contentForms, summary, ep_sequences: epSequences, debate_notices: debateNotices };
+      const evPercent = contentForms.length ? Math.round((evidencedCount / contentForms.length) * 100) : 100;
+      return {
+        text: cleaned, eojeols, morphemes, content_forms: contentForms, summary,
+        ep_sequences: epSequences, debate_notices: debateNotices,
+        scholarly_views: buildScholarlyViewsJs(morphemes),
+        evidence_coverage: { evidenced: evidencedCount, total: contentForms.length, percent: evPercent },
+      };
     }
 
     /* =========================================================================
@@ -2126,7 +2379,20 @@
       if (verifyBox) verifyBox.classList.remove("visible");
 
       const parts = Object.entries(data.summary || {}).map(([k, v]) => `${k} ${v}`);
-      summaryEl.textContent = `총 형태소 ${(data.content_forms || []).length}개 (${parts.join(" · ")}) — 블록을 클릭하면 상세 설명이 열려요.`;
+      summaryEl.textContent = `총 형태소 ${(data.content_forms || []).length}개 (${parts.join(" · ")}) — 블록을 클릭하면 상세 설명과 근거 출처가 열려요.`;
+
+      // FR-12: 근거 표시율 배지 업데이트
+      const evPill = document.getElementById("evidence-rate-pill");
+      if (evPill) {
+        const cov = data.evidence_coverage;
+        if (cov && cov.total > 0) {
+          evPill.textContent = `근거 표시 ${cov.evidenced}/${cov.total} (${cov.percent}%)`;
+          evPill.className = cov.percent === 100 ? "status-pill live" : "status-pill";
+        } else {
+          evPill.textContent = "근거 확인";
+          evPill.className = "status-pill";
+        }
+      }
 
       grid.innerHTML = "";
       (data.eojeols || []).forEach((ej, idx) => {
@@ -2170,6 +2436,31 @@
       } else {
         epBanner.classList.remove("visible");
       }
+
+      // FR-11: 국어학 학설 병기 렌더링 (등록 소스 근거 전용)
+      const scholarlyEl = document.getElementById("scholarly-list");
+      if (scholarlyEl) {
+        const views = data.scholarly_views || [];
+        if (!views.length) {
+          scholarlyEl.innerHTML = `
+            <div class="theory-empty">
+              <strong style="color:var(--ink-primary);display:block;margin-bottom:4px;">근거 없음 (별도 학설 이견 없음)</strong>
+              등록된 국어학 학설 소스(박재희 2024 · 임홍빈 · 김철희 외 2021)에서 별도 쟁점이 제기되는 요소가 없는 문장입니다. 소스에 없는 학설은 생성하지 않습니다.
+            </div>`;
+        } else {
+          scholarlyEl.innerHTML = views.map((v) => `
+            <article class="theory-card">
+              <div class="theory-name">${escapeHtml(v.theory_name)}</div>
+              <div class="theory-source">근거: ${escapeHtml(v.source_name)}</div>
+              <p class="theory-summary">${escapeHtml(v.summary)}</p>
+              ${(v.highlights && v.highlights.length) ? `
+                <div class="theory-hl-list">
+                  ${v.highlights.map((h) => `<span class="theory-hl-chip"><strong>${escapeHtml(h.form)}</strong> ${escapeHtml(h.label)}</span>`).join("")}
+                </div>` : ""}
+            </article>
+          `).join("");
+        }
+      }
     }
 
     function showInspector(m) {
@@ -2180,6 +2471,18 @@
       schoolPill.textContent = `${m.school_major} · ${m.school_minor}`;
       document.getElementById("insp-kiwi").textContent = `Kiwi 태그: ${m.kiwi_tag}`;
       document.getElementById("insp-brief").textContent = m.brief || "";
+
+      // FR-12: 근거 출처 표시 (근거 없으면 '근거 없음' 명시)
+      const evEl = document.getElementById("insp-evidence");
+      if (evEl) {
+        const ev = m.evidence || { has_evidence: false, source: "근거 없음", basis: "등록된 출처 정보가 없습니다." };
+        evEl.innerHTML = `
+          <span class="evidence-tag ${ev.has_evidence ? "" : "none"}">${ev.has_evidence ? "근거 출처" : "근거 없음"}</span>
+          <div>
+            <div style="font-weight:700;color:var(--ink-primary);">${escapeHtml(ev.source)}</div>
+            <div style="color:var(--ink-secondary);margin-top:2px;">${escapeHtml(ev.basis || "")}</div>
+          </div>`;
+      }
 
       const notesEl = document.getElementById("insp-notes");
       notesEl.innerHTML = "";
@@ -2272,6 +2575,8 @@
       if (!item) return;
 
       document.getElementById("practice-sentence").textContent = item.text;
+      const srcPill = document.getElementById("practice-source-pill");
+      if (srcPill) srcPill.textContent = item.source_ref ? `근거: ${item.source_ref}` : "근거 없음";
       const tagWrap = document.getElementById("practice-tags");
       tagWrap.innerHTML = (item.focus_tags || []).map((t) => `<span class="focus-tag">${escapeHtml(t)}</span>`).join("");
 
@@ -2380,11 +2685,12 @@
         chatLog.innerHTML = "";
 
         if (sameRepeat) {
-          appendChat("bot", "같은 답이 한 번 더 나왔네요. [해설 열기]에서 근거를 확인해 볼래요?");
+          appendChat("bot", "같은 답이 한 번 더 나왔네요. [해설 열기]에서 근거를 확인해 볼래요?", "근거: 반복 오답 안내 규칙 (FR-05)");
         } else if (resData.primary_error && resData.primary_error.hint_ok && resData.primary_error.hint_ok.length) {
-          appendChat("bot", resData.primary_error.hint_ok[0]);
+          const evLabel = `근거: 오답 진단 (${resData.primary_error.error_label} · ${resData.primary_error.error_code})`;
+          appendChat("bot", resData.primary_error.hint_ok[0], evLabel);
         } else {
-          appendChat("bot", "이 답은 제가 가진 자료로는 어디서 헷갈렸는지 알 수 없어요. 어떻게 나눴는지 알려 줄래요?");
+          appendChat("bot", "이 답은 제가 가진 자료로는 어디서 헷갈렸는지 알 수 없어요. 어떻게 나눴는지 알려 줄래요?", "근거 없음 (패턴 외 답안 — 추측하지 않음)");
         }
 
         const badge = document.getElementById("tutor-mode-badge");
@@ -2393,11 +2699,19 @@
       }
     }
 
-    function appendChat(role, text) {
+    function appendChat(role, text, evidenceSource = null) {
       const log = document.getElementById("chat-log");
       const div = document.createElement("div");
       div.className = `chat-bubble ${role}`;
-      div.textContent = text;
+      const body = document.createElement("div");
+      body.textContent = text;
+      div.appendChild(body);
+      if (role === "bot" && evidenceSource) {
+        const ev = document.createElement("div");
+        ev.className = "chat-evidence";
+        ev.textContent = evidenceSource;
+        div.appendChild(ev);
+      }
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
       state.chatHistory.push({ role: role === "bot" ? "assistant" : "user", text });
@@ -2415,6 +2729,7 @@
       sendBtn.disabled = true;
 
       let reply = null;
+      let evSource = null;
       if (state.serverLive) {
         try {
           const r = await fetch(`${state.apiBase}/api/hint`, {
@@ -2431,6 +2746,7 @@
           if (r.ok) {
             const data = await r.json();
             reply = data.reply;
+            evSource = data.evidence_source || null;
           }
         } catch { /* fallback */ }
       }
@@ -2438,16 +2754,24 @@
       if (!reply) {
         if (state.chatTurns >= 2) {
           reply = "이제 감이 잡히셨나요? 위 입력칸에서 다시 풀어 보거나 [해설 열기]에서 근거를 확인해 볼까요?";
+          evSource = "근거: 3턴 대화 제한 규칙 (FR-05)";
         } else if (msg.includes("정답") || msg.includes("답 알려")) {
           reply = "정답은 아래 [해설 열기]에서 문법 근거와 함께 확인할 수 있어요. 한 번 더 스스로 쪼개 볼까요?";
+          evSource = "근거: 정답 누설 차단 가드레일 (NFR-06)";
+        } else if (msg.includes("몇 쪽") || msg.includes("몇쪽") || msg.includes("규정 번호")) {
+          reply = "쪽수나 규정 번호는 제가 알려 드릴 수 없어요. 근거는 해설에서 확인할 수 있어요.";
+          evSource = "근거 없음 (확인되지 않은 쪽수 생성 차단)";
         } else {
           const hints = state.lastGrade?.primary_error?.hint_ok || [];
           reply = hints[Math.min(state.chatTurns + 1, hints.length - 1)] || "어간과 어미, 체언과 조사의 경계를 한 번 더 나누어 볼까요?";
+          evSource = state.lastGrade?.primary_error
+            ? `근거: 오답 진단 (${state.lastGrade.primary_error.error_label})`
+            : "근거 없음 (일반 질문 가이드)";
         }
       }
 
       state.chatTurns++;
-      appendChat("bot", reply);
+      appendChat("bot", reply, evSource);
       sendBtn.disabled = false;
     }
 
