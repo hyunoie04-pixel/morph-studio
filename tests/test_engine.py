@@ -194,3 +194,40 @@ def test_fr12_all_gold_items_have_100_percent_evidence_and_unknown_fallback() ->
     unmapped = analyzer._map_token("테스트", "UNKNOWN_TAG_XYZ", 0, 3)
     assert unmapped["evidence"]["has_evidence"] is False
     assert unmapped["evidence"]["source"] == "근거 없음"
+
+
+def test_korean_grammar_notebook_diffs_and_source() -> None:
+    """NotebookLM 「국어문법」 출처 및 학교문법 vs 국어문법 차이 해설 검증."""
+    analyzer = get_analyzer()
+
+    # 1) 선어말어미 '-더-' / '-었-' / 분리적·교착적 차이
+    res1 = analyzer.analyze("할아버지께서 그 일을 하시었겠더구나.")
+    assert res1["notebook_source"]["title"] == "국어문법"
+    assert res1["notebook_source"]["url"] == "https://notebook.google.com/notebook/04468634-1fd2-44f1-be3c-b845a6241dc4"
+    assert res1["notebook_source"]["source_count"] == 24
+    diff_ids_1 = {d["id"] for d in res1["grammar_diffs"]}
+    assert "ep-deo-evidential" in diff_ids_1
+    assert "ep-eot-tam" in diff_ids_1
+    assert all(d["school_explanation"] and d["korean_grammar_explanation"] and d["source"] for d in res1["grammar_diffs"])
+
+    # 2) 서술격조사 '-이다' 학설 차이
+    res2 = analyzer.analyze("그 사람은 학생이다.")
+    assert any(d["id"] == "vcp-ida" for d in res2["grammar_diffs"])
+
+    # 3) '있다/없다' 품사 이중성
+    res3 = analyzer.analyze("책상 위에 사과가 있다.")
+    assert any(d["id"] == "exist-itda-eopda" for d in res3["grammar_diffs"])
+
+    # 4) 복수 표지 '-들' & '-게' 경계 쟁점
+    res4 = analyzer.analyze("아이들이 안전하게 길을 건넜다.")
+    diff_ids_4 = {d["id"] for d in res4["grammar_diffs"]}
+    assert "plural-deul" in diff_ids_4
+    assert "ec-ge-boundary" in diff_ids_4
+
+
+def test_overlapping_sentence_has_no_diff_noise() -> None:
+    """학교문법과 국어문법 소스가 겹치는 문장은 불필요한 차이 카드를 생성하지 않는다."""
+    analyzer = get_analyzer()
+    res = analyzer.analyze("봄 바람")
+    assert res["grammar_diffs"] == []
+    assert res["notebook_source"]["title"] == "국어문법"

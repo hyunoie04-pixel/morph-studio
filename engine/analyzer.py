@@ -53,6 +53,59 @@ class SchoolMorphAnalyzer:
         self._compound_notes: dict[str, str] = self.override_rules.get("compound_verb_notes", {})
         self._debate_tags: dict[str, str] = self.override_rules.get("school_debate_tags", {})
         self._evidence_sources: dict[str, str] = self.override_rules.get("evidence_sources", {})
+        self._grammar_diff_rules: list[dict[str, Any]] = self.override_rules.get("grammar_diff_rules", [])
+        self._notebook_meta: dict[str, Any] = self.override_rules.get("notebook_source_meta", {})
+
+    def _match_grammar_diffs(self, form: str, tag: str, base_tag: str) -> list[dict[str, Any]]:
+        """NotebookLM 「국어문법」 소스 기반 학교문법 vs 국어문법 차이 규칙을 매칭한다."""
+        matched: list[dict[str, Any]] = []
+        for rule in self._grammar_diff_rules:
+            match_tags = rule.get("match_tags")
+            match_base_tags = rule.get("match_base_tags")
+            if match_tags or match_base_tags:
+                tag_ok = bool(
+                    (match_tags and tag in match_tags)
+                    or (match_base_tags and base_tag in match_base_tags)
+                )
+                if not tag_ok:
+                    continue
+            match_forms = rule.get("match_forms")
+            if match_forms and form not in match_forms:
+                continue
+            matched.append(
+                {
+                    "id": rule["id"],
+                    "title": rule["title"],
+                    "school_explanation": rule["school_explanation"],
+                    "korean_grammar_explanation": rule["korean_grammar_explanation"],
+                    "source": rule["source"],
+                }
+            )
+        return matched
+
+    @staticmethod
+    def _build_sentence_grammar_diffs(morphemes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """문장 전체에서 학교문법과 국어문법 소스가 다른 항목만 중복 제거해 반환한다."""
+        by_id: dict[str, dict[str, Any]] = {}
+        order: list[str] = []
+        for m in morphemes:
+            if m.get("is_punct"):
+                continue
+            for d in m.get("grammar_diffs") or []:
+                rid = d["id"]
+                if rid not in by_id:
+                    by_id[rid] = {
+                        "id": rid,
+                        "title": d["title"],
+                        "matched_forms": [m["form"]],
+                        "school_explanation": d["school_explanation"],
+                        "korean_grammar_explanation": d["korean_grammar_explanation"],
+                        "source": d["source"],
+                    }
+                    order.append(rid)
+                elif m["form"] not in by_id[rid]["matched_forms"]:
+                    by_id[rid]["matched_forms"].append(m["form"])
+        return [by_id[rid] for rid in order]
 
     @staticmethod
     def _load_json(path: Path) -> dict[str, Any]:
@@ -138,6 +191,7 @@ class SchoolMorphAnalyzer:
             override_source=override_source,
             ep_meta=ep_meta,
         )
+        grammar_diffs = self._match_grammar_diffs(form=form, tag=tag, base_tag=base_tag)
 
         return {
             "form": form,
@@ -151,6 +205,8 @@ class SchoolMorphAnalyzer:
             "ep_order": ep_meta["order"] if ep_meta else None,
             "notes": notes,
             "evidence": evidence,
+            "has_grammar_diff": bool(grammar_diffs),
+            "grammar_diffs": grammar_diffs,
             "start": start,
             "len": length,
             "is_punct": base_tag in PUNCT_TAGS,
@@ -271,6 +327,8 @@ class SchoolMorphAnalyzer:
                 "ep_sequences": [],
                 "debate_notices": [],
                 "scholarly_views": [],
+                "grammar_diffs": [],
+                "notebook_source": self._notebook_meta,
                 "evidence_coverage": {"evidenced": 0, "total": 0, "percent": 100},
             }
 
@@ -386,6 +444,8 @@ class SchoolMorphAnalyzer:
             "ep_sequences": ep_sequences,
             "debate_notices": debate_notices,
             "scholarly_views": self._build_scholarly_views(morphemes),
+            "grammar_diffs": self._build_sentence_grammar_diffs(morphemes),
+            "notebook_source": self._notebook_meta,
             "evidence_coverage": {
                 "evidenced": evidenced_count,
                 "total": total_content,

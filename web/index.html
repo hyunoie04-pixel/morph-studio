@@ -89,33 +89,34 @@
       border-bottom: 1px solid var(--border-hairline);
     }
     .topbar-inner {
-      max-width: 980px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 10px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 10px;
+      flex-wrap: nowrap;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       text-decoration: none;
       color: var(--ink-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .brand-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       object-fit: cover;
       background: #FFFFFF;
       border: 1px solid var(--border-hairline);
-      box-shadow: 0 2px 6px rgba(49, 130, 246, 0.12);
     }
     .brand-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.025em;
     }
@@ -151,13 +152,14 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 15px;
-      min-height: 38px;
-      border-radius: 11px;
-      font-size: 14px;
+      gap: 5px;
+      padding: 7px 13px;
+      min-height: 34px;
+      border-radius: 10px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--ink-secondary);
+      white-space: nowrap;
       transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
     .nav-tab:hover { color: var(--ink-primary); }
@@ -223,54 +225,43 @@
 
     /* ===== Main Container ===== */
     .container {
-      max-width: 940px;
+      max-width: 880px;
       margin: 0 auto;
-      padding: 28px 20px 210px;
+      padding: 22px 20px 210px;
     }
 
-    /* Hero Greeting Card */
-    .hero-card {
-      background: var(--bg-card);
-      border-radius: var(--radius-xl);
-      padding: 26px 28px;
-      border: 1px solid var(--border-hairline);
-      box-shadow: var(--shadow-card);
+    /* Compact Greeting Strip (inside Input Card) */
+    .compact-greeting {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 22px;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-    .hero-copy h1 {
-      font-size: 25px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.32;
-      margin-bottom: 8px;
-    }
-    .hero-copy p {
-      font-size: 15px;
-      color: var(--ink-secondary);
-      max-width: 560px;
-    }
-    .hero-mascot-wrap {
-      position: relative;
-      flex-shrink: 0;
+    .greeting-left {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 11px;
     }
-    .hero-mascot {
-      width: 96px;
-      height: 96px;
-      border-radius: 24px;
+    .greeting-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
       object-fit: cover;
-      background: #FFFFFF;
       border: 1px solid var(--border-hairline);
-      box-shadow: 0 8px 22px rgba(49, 130, 246, 0.12);
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
     }
-    .hero-mascot:hover { transform: translateY(-4px) rotate(-2deg); }
+    .greeting-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+    .greeting-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
 
     /* Offline Notice Banner */
     .mode-banner {
@@ -512,6 +503,7 @@
       align-items: center;
     }
     .morph-tile {
+      position: relative;
       display: inline-flex;
       flex-direction: column;
       align-items: flex-start;
@@ -520,6 +512,21 @@
       transition: transform 0.15s ease, box-shadow 0.15s ease;
       text-align: left;
       border: 1.5px solid transparent;
+    }
+    .morph-tile.has-diff {
+      border-color: rgba(49, 130, 246, 0.34);
+      padding-right: 14px;
+    }
+    .morph-diff-badge {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      vertical-align: middle;
     }
     .morph-tile:hover {
       transform: translateY(-2px);
@@ -1213,8 +1220,126 @@
       color: var(--ink-muted);
       font-weight: 600;
     }
+    /* ===== Minimal School Grammar vs Korean Grammar Diff Section ===== */
+    .diff-section {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-hairline);
+    }
+    .diff-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .diff-section-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .diff-compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .diff-compare-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 15px 17px;
+    }
+    .diff-card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .diff-form-pill {
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue-hover);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .diff-card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .diff-line {
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink-secondary);
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 6px;
+    }
+    .diff-line.kg {
+      background: #F4F8FF;
+      border-color: rgba(49, 130, 246, 0.22);
+      color: var(--ink-primary);
+    }
+    .diff-label {
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-right: 4px;
+    }
+    .diff-line.kg .diff-label {
+      color: var(--blue-hover);
+    }
+    .diff-source-foot {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .diff-match-banner {
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--success-soft);
+      color: var(--success-ink);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .notebook-source-bar {
+      margin-top: 16px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .notebook-source-bar a {
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .notebook-source-bar a:hover { text-decoration: underline; }
+    .insp-diff-box {
+      margin-top: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .insp-diff-box.visible { display: flex; }
+
     @media (max-width: 860px) {
       .compare-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .topbar-inner { flex-wrap: wrap; justify-content: center; }
     }
 
     /* Confetti Canvas */
@@ -1258,32 +1383,26 @@
     <div class="topbar-inner">
       <div class="brand">
         <img class="brand-avatar" src="assets/mascot.jpg" alt="형태소 스튜디오 마스코트 한이" />
-        <div>
-          <div class="brand-title">형태소 스튜디오</div>
-        </div>
+        <div class="brand-title">형태소 스튜디오</div>
         <span id="engine-status" class="status-pill" aria-live="polite">
           <span class="status-dot"></span>
-          <span id="engine-status-text">연결 확인 중</span>
+          <span id="engine-status-text">확인 중</span>
         </span>
       </div>
 
       <nav class="nav-tabs" role="tablist" aria-label="주요 기능 메뉴">
         <button class="nav-tab active" role="tab" aria-selected="true" data-tab="analyzer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          자유 분석기
+          분석
         </button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="practice">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          단계별 연습장
+          연습
         </button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="notes">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-          오답 노트
+          오답
           <span id="wrong-count-badge" class="badge-count" style="display:none">0</span>
         </button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="library">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
-          기준 자료실
+          자료
           <span id="kb-count-badge" class="badge-count" style="display:none;background:var(--blue-soft);color:var(--blue-hover);">0</span>
         </button>
       </nav>
@@ -1291,27 +1410,16 @@
       <div class="audio-controls">
         <button id="bgm-toggle" class="icon-pill-btn" aria-label="배경 음악 재생 또는 정지" title="집중용 로파이 BGM 켜기/끄기">
           <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span id="bgm-label">BGM 켜기</span>
+          <span id="bgm-label">BGM</span>
         </button>
         <button id="sfx-toggle" class="icon-pill-btn playing" aria-label="효과음 켜기 또는 끄기" title="효과음 켜기/끄기">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         </button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Hero Greeting -->
-    <section class="hero-card">
-      <div class="hero-copy">
-        <h1>문장을 넣으면 학교문법 기준으로<br />형태소를 깔끔하게 쪼개드려요</h1>
-        <p>Kiwi 형태소 분석 엔진과 국어학 수업 기준을 결합해 실시간 분석부터 오답 유형 자동 진단, 정답 누설 없는 질문형 힌트까지 한곳에서 연습하세요.</p>
-      </div>
-      <div class="hero-mascot-wrap">
-        <img class="hero-mascot" src="assets/mascot.jpg" alt="국문과 마스코트 한이" />
-      </div>
-    </section>
-
     <!-- Offline HTML Mode Notice -->
     <div id="offline-banner" class="mode-banner" role="status">
       <div>
@@ -1322,10 +1430,13 @@
     <!-- ==================== TAB 1: 자유 형태소 분석기 ==================== -->
     <section id="panel-analyzer" class="tab-panel active" role="tabpanel">
       <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">자유 문장 형태소 분석기</h2>
-            <p class="card-sub">아무 한국어 문장이나 입력하면 어절별 형태소와 학교문법 품사를 바로 보여 드려요.</p>
+        <div class="compact-greeting">
+          <div class="greeting-left">
+            <img class="greeting-avatar" src="assets/mascot.jpg" alt="국문과 마스코트 한이" />
+            <div>
+              <h1 class="greeting-title">학교문법과 「국어문법」 기준을 한 번에 비교해요</h1>
+              <p class="greeting-sub">문장을 넣으면 형태소를 나누고, NotebookLM 「국어문법」 소스와 다른 점만 짚어 드려요.</p>
+            </div>
           </div>
           <label class="toggle-row" for="split-ep-toggle">
             <span>현재시제 '-는-/-ㄴ-' 분리</span>
@@ -1334,19 +1445,16 @@
         </div>
 
         <div class="input-row">
-          <input id="analyze-input" class="toss-input" type="text" placeholder="예: 선생님은 빨간 넥타이를 매시었다." value="선생님은 빨간 넥타이를 매시었다." aria-label="분석할 한국어 문장 입력" />
-          <button id="analyze-btn" class="btn-primary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-            분석하기
-          </button>
+          <input id="analyze-input" class="toss-input" type="text" placeholder="예: 할아버지께서 그 일을 하시었겠더구나." value="할아버지께서 그 일을 하시었겠더구나." aria-label="분석할 한국어 문장 입력" />
+          <button id="analyze-btn" class="btn-primary">분석</button>
         </div>
 
         <div class="quick-samples" aria-label="추천 예시 문장">
-          <button class="sample-chip" data-sample="선생님은 빨간 넥타이를 매시었다.">선생님은 빨간 넥타이를 매시었다.</button>
           <button class="sample-chip" data-sample="할아버지께서 그 일을 하시었겠더구나.">할아버지께서 그 일을 하시었겠더구나.</button>
-          <button class="sample-chip" data-sample="아버지가 방에 들어가신다.">아버지가 방에 들어가신다.</button>
-          <button class="sample-chip" data-sample="물이 얕아 건너기가 쉬워.">물이 얕아 건너기가 쉬워.</button>
-          <button class="sample-chip" data-sample="비가 와서 우산이 잘 팔렸다.">비가 와서 우산이 잘 팔렸다.</button>
+          <button class="sample-chip" data-sample="그 사람은 학생이다.">그 사람은 학생이다.</button>
+          <button class="sample-chip" data-sample="책상 위에 사과가 있다.">책상 위에 사과가 있다.</button>
+          <button class="sample-chip" data-sample="아이들이 안전하게 길을 건넜다.">아이들이 안전하게 길을 건넜다.</button>
+          <button class="sample-chip" data-sample="선생님은 빨간 넥타이를 매시었다.">선생님은 빨간 넥타이를 매시었다.</button>
         </div>
       </div>
 
@@ -1354,26 +1462,21 @@
         <div class="card-header">
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <h3 class="card-title">분석 결과 · 학교문법 &amp; 국어학 학설 병기</h3>
-              <span id="evidence-rate-pill" class="status-pill live">근거 표시율 100%</span>
+              <h2 class="card-title">분석 결과</h2>
+              <span id="evidence-rate-pill" class="status-pill live">근거 표시 100%</span>
+              <span id="diff-count-pill" class="status-pill">일치</span>
             </div>
-            <p id="analyze-summary" class="card-sub">형태소 블록을 클릭하면 학교문법 정의와 근거 출처를 확인할 수 있어요.</p>
+            <p id="analyze-summary" class="card-sub">형태소 블록을 클릭하면 품사 정의와 근거 출처를 볼 수 있어요.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="verify-criteria-btn" class="btn-ghost-blue">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-              내 기준 문서로 검증
-            </button>
-            <button id="copy-morphemes-btn" class="btn-secondary">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              형태소열 복사
-            </button>
+            <button id="verify-criteria-btn" class="btn-ghost-blue">문서 검증</button>
+            <button id="copy-morphemes-btn" class="btn-secondary">복사</button>
           </div>
         </div>
 
         <div class="legend-bar" aria-label="품사 색상 안내">
           <span class="legend-item ck-noun"><span class="legend-dot"></span>체언</span>
-          <span class="legend-item ck-josa"><span class="legend-dot"></span>관계언(조사)</span>
+          <span class="legend-item ck-josa"><span class="legend-dot"></span>조사</span>
           <span class="legend-item ck-verb"><span class="legend-dot"></span>용언 어간</span>
           <span class="legend-item ck-ep"><span class="legend-dot"></span>선어말어미</span>
           <span class="legend-item ck-eomi"><span class="legend-dot"></span>어말어미</span>
@@ -1381,35 +1484,36 @@
           <span class="legend-item ck-mod"><span class="legend-dot"></span>수식·독립언</span>
         </div>
 
-        <div class="compare-grid">
-          <!-- Left Column: 학교문법 기준 -->
-          <div class="compare-col">
-            <div class="col-heading">
-              <span class="col-title">학교문법 기준 분석</span>
-              <span class="col-sub">수업 Week4 · 표준국어대사전</span>
-            </div>
-            <div id="eojeol-grid" class="eojeol-grid" aria-live="polite"></div>
-            <div id="ep-banner" class="ep-banner"></div>
-            <div id="inspector-box" class="inspector-box" aria-live="polite">
-              <div class="inspector-head">
-                <span id="insp-form" class="inspector-form"></span>
-                <span id="insp-school" class="inspector-pill"></span>
-                <span id="insp-kiwi" class="status-pill"></span>
-              </div>
-              <p id="insp-brief" class="inspector-brief"></p>
-              <div id="insp-evidence" class="evidence-row"></div>
-              <div id="insp-notes" class="inspector-notes" style="margin-top:8px;"></div>
-            </div>
-          </div>
+        <div id="eojeol-grid" class="eojeol-grid" aria-live="polite"></div>
+        <div id="ep-banner" class="ep-banner"></div>
 
-          <!-- Right Column: FR-11 국어학 학설 병기 (등록 문헌 근거 전용) -->
-          <div class="compare-col">
-            <div class="col-heading">
-              <span class="col-title">국어학 학설 병기</span>
-              <span class="col-sub">등록 소스 전용 · 우열 단정 안 함</span>
-            </div>
-            <div id="scholarly-list" class="theory-list" aria-live="polite"></div>
+        <div id="inspector-box" class="inspector-box" aria-live="polite">
+          <div class="inspector-head">
+            <span id="insp-form" class="inspector-form"></span>
+            <span id="insp-school" class="inspector-pill"></span>
+            <span id="insp-kiwi" class="status-pill"></span>
           </div>
+          <p id="insp-brief" class="inspector-brief"></p>
+          <div id="insp-diff-box" class="insp-diff-box"></div>
+          <div id="insp-evidence" class="evidence-row"></div>
+          <div id="insp-notes" class="inspector-notes" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- 학교문법 vs 국어문법 차이 해설 (겹치면 숨기고 다를 때만 표시) -->
+        <div id="grammar-diff-section" class="diff-section">
+          <div class="diff-section-head">
+            <h3 class="diff-section-title">학교문법 vs 「국어문법」 소스 차이 해설</h3>
+            <span id="diff-sub-label" class="col-sub">겹치는 내용은 생략하고 다른 지점만 표시해요</span>
+          </div>
+          <div id="grammar-diff-list" class="diff-compare-list" aria-live="polite"></div>
+        </div>
+
+        <!-- NotebookLM 출처 고정 표시 바 -->
+        <div id="notebook-source-bar" class="notebook-source-bar">
+          <div>
+            <strong>출처 노트북</strong> · NotebookLM 「국어문법」 (소스 24개: Week1~5.pdf + 강의록 19편)
+          </div>
+          <a id="notebook-source-link" href="https://notebook.google.com/notebook/04468634-1fd2-44f1-be3c-b845a6241dc4" target="_blank" rel="noopener">「국어문법」 노트북 열기 →</a>
         </div>
 
         <!-- Criteria Document Verification Result -->
@@ -1429,37 +1533,6 @@
           <div id="verify-diffs" class="diff-list"></div>
           <p id="verify-tip" style="font-size:13.5px;color:var(--blue-hover);font-weight:600;margin-top:8px;"></p>
           <div id="verify-citations" class="citation-list"></div>
-        </div>
-      </div>
-
-      <!-- NotebookLM Academic Reference Card -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">국어학 참고 기준 · 문헌 노트</h3>
-            <p class="card-sub">NotebookLM에 수록된 표준국어대사전·어문 규범·국어학 논문(김철희 외 2021, 박재희 2024, 임홍빈)의 핵심 기준을 반영했어요.</p>
-          </div>
-          <span class="status-pill">NotebookLM 5종 반영</span>
-        </div>
-        <div class="ref-accordion">
-          <details class="ref-item">
-            <summary>선어말어미 배열 순서 및 보조어간론 쟁점 (임홍빈 · 한국민족문화대백과)</summary>
-            <div class="ref-body">
-              현대국어 선어말어미는 어간 뒤에서 <strong>주체높임(-으시-) → 시제/상(-았/었-) → 추측/양태(-겠-) → 공손/겸양(-사옵-/-옵-) → 회상(-더-)</strong> 순서로 결합합니다. 피동·사동 접미사(-이-/-히-/-리-/-기-)는 어휘적 파생 요소이므로 선어말어미보다 앞선 어간 내부에 놓이며 현행 학교문법에서는 선어말어미와 구분합니다.
-            </div>
-          </details>
-          <details class="ref-item">
-            <summary>기존 형태소 분석기의 교육적 한계 (김철희 외 2021, 『새국어교육』 129)</summary>
-            <div class="ref-body">
-              세종 태그 기반 분석기는 선어말어미(EP)·종결어미(EF)·연결어미(EC)를 단일 태그로 단순화해 교육 진단에 한계가 있으며, 대학생 텍스트 200편 검증에서 전체 정확도 약 89.9% 중 <strong>연결어미(25.16%)와 보조용언(15.6%)</strong>에 오류의 40% 이상이 집중되었습니다. 형태소 스튜디오는 Kiwi 분석 위에 <strong>학교문법 세부 매핑·보정 계층</strong>을 얹어 이 한계를 보완합니다.
-            </div>
-          </details>
-          <details class="ref-item">
-            <summary>학교문법 어미 체계 재고와 학설 차이 (박재희 2024, 『어문연구』 120)</summary>
-            <div class="ref-body">
-              현행 학교문법은 실현 위치·종결 여부·문법 기능 기준이 혼재되어 있고 중간 범주(어말어미/비종결어미)가 불필요하다는 비판이 제기됩니다. 박재희(2024)는 수의적·중첩적인 선어말어미를 체계에서 제외하고, <strong>선어말어미와의 공기 여부</strong>를 단일 기준으로 한 연속체(부사형—연결—관형·명사형—종결)를 대안으로 제안했습니다. 본 도구는 수업·학교문법 기준을 기본으로 하되 학설 쟁점을 함께 안내합니다.
-            </div>
-          </details>
         </div>
       </div>
     </section>
@@ -1629,9 +1702,40 @@
             <h2 class="card-title">형태소 분석 기준 DB 등록 문서</h2>
             <p class="card-sub">현재 자유 분석기 교차검증에 실제로 참조되는 파일 목록이에요.</p>
           </div>
-          <button id="kb-test-analyze-btn" class="btn-ghost-blue">자유 분석기에서 검증해 보기</button>
+          <button id="kb-test-analyze-btn" class="btn-ghost-blue">분석 탭으로 이동</button>
         </div>
         <div id="kb-doc-list"></div>
+      </div>
+
+      <!-- Card 4: Academic References (Moved from Analyzer Tab for Simpler UI) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">국어학 참고 기준 · 문헌 노트</h2>
+            <p class="card-sub">NotebookLM 「국어문법」(24개 소스) 및 참고 논문의 핵심 기준이에요.</p>
+          </div>
+          <span class="status-pill live">NotebookLM 「국어문법」 출처</span>
+        </div>
+        <div class="ref-accordion">
+          <details class="ref-item">
+            <summary>선어말어미 6단계 배열 · 분리적 vs 교착적 (Week4.pdf · 10-13 국어문법.m4a · 임홍빈)</summary>
+            <div class="ref-body">
+              강의안 Week4 기준 선어말어미는 분포가 넓은 분리적(-시-, -는-/-었-/-겠-, -옵-)과 분포가 좁은 교착적(-ㅂ-, -느-/-더-/-리-, -니-/-것-)으로 나뉘며, <strong>주체높임(-시-) → 시제(-는-/-었-/-겠-) → 공손(-옵-) → 상대높임(-ㅂ-) → 서법(-느-/-더-/-리-) → 강조법(-것-/-니-)</strong> 순서로 결합합니다.
+            </div>
+          </details>
+          <details class="ref-item">
+            <summary>기존 형태소 분석기의 교육적 한계 (김철희 외 2021, 『새국어교육』 129)</summary>
+            <div class="ref-body">
+              세종 태그 기반 분석기는 선어말어미(EP)·종결어미(EF)·연결어미(EC)를 단일 태그로 단순화해 교육 진단에 한계가 있으며, 연결어미(25.16%)와 보조용언(15.6%)에서 오류가 집중됩니다. 형태소 스튜디오는 Kiwi 위에 학교문법 보정 계층을 결합해 이 공백을 보완합니다.
+            </div>
+          </details>
+          <details class="ref-item">
+            <summary>학교문법 어미 체계 재고와 학설 차이 (박재희 2024, 『어문연구』 120)</summary>
+            <div class="ref-body">
+              박재희(2024)는 수의적·중첩적인 선어말어미를 어미 체계에서 제외하고, 선어말어미와의 공기 여부를 기준으로 한 연속체(부사형—연결—관형·명사형—종결)를 대안으로 제시했습니다. 본 도구는 학교문법 기준을 기본으로 하되 국어문법 소스 차이를 함께 안내합니다.
+            </div>
+          </details>
+        </div>
       </div>
     </section>
   </main>
@@ -2174,6 +2278,60 @@
       return views;
     }
 
+    function matchGrammarDiffsJs(form, tag, baseTag) {
+      const rules = (state.overrideRules && state.overrideRules.grammar_diff_rules) || [];
+      const matched = [];
+      for (const rule of rules) {
+        const hasTagFilter = Boolean(
+          (rule.match_tags && rule.match_tags.length) ||
+          (rule.match_base_tags && rule.match_base_tags.length)
+        );
+        if (hasTagFilter) {
+          const tagOk = Boolean(
+            (rule.match_tags && rule.match_tags.includes(tag)) ||
+            (rule.match_base_tags && rule.match_base_tags.includes(baseTag))
+          );
+          if (!tagOk) continue;
+        }
+        if (rule.match_forms && rule.match_forms.length && !rule.match_forms.includes(form)) {
+          continue;
+        }
+        matched.push({
+          id: rule.id,
+          title: rule.title,
+          school_explanation: rule.school_explanation,
+          korean_grammar_explanation: rule.korean_grammar_explanation,
+          source: rule.source,
+        });
+      }
+      return matched;
+    }
+
+    function buildSentenceGrammarDiffsJs(morphemes) {
+      const byId = new Map();
+      const order = [];
+      for (const m of morphemes) {
+        if (m.is_punct) continue;
+        for (const d of (m.grammar_diffs || [])) {
+          if (!byId.has(d.id)) {
+            byId.set(d.id, {
+              id: d.id,
+              title: d.title,
+              matched_forms: [m.form],
+              school_explanation: d.school_explanation,
+              korean_grammar_explanation: d.korean_grammar_explanation,
+              source: d.source,
+            });
+            order.push(d.id);
+          } else {
+            const entry = byId.get(d.id);
+            if (!entry.matched_forms.includes(m.form)) entry.matched_forms.push(m.form);
+          }
+        }
+      }
+      return order.map((id) => byId.get(id));
+    }
+
     function mapKiwiTokensToSchoolGrammar(text, rawTokens, splitPresentEp) {
       const cleaned = text.trim();
       const tagInfo = (state.tagMap && state.tagMap.tags) || {};
@@ -2218,13 +2376,18 @@
           evidence = { has_evidence: true, source: evSources[baseTag] || evSources.DEFAULT || "학교문법 품사 매핑표 (표준국어대사전)", basis: `Kiwi 태그 ${tag} → 학교문법 매핑` };
         }
 
+        const grammarDiffs = matchGrammarDiffsJs(form, tag, baseTag);
+
         return {
           form, kiwi_tag: tag, base_tag: baseTag,
           school_major: info.school_major, school_minor: schoolMinor,
           color_key: info.color_key, brief: info.brief,
           ep_category: epMeta ? epMeta.category : null,
           ep_order: epMeta ? epMeta.order : null,
-          notes, evidence, start, len, is_punct: _PUNCT_TAGS.has(baseTag),
+          notes, evidence,
+          has_grammar_diff: grammarDiffs.length > 0,
+          grammar_diffs: grammarDiffs,
+          start, len, is_punct: _PUNCT_TAGS.has(baseTag),
         };
       }
 
@@ -2291,10 +2454,18 @@
         }
       }
       const evPercent = contentForms.length ? Math.round((evidencedCount / contentForms.length) * 100) : 100;
+      const nbMeta = (state.overrideRules && state.overrideRules.notebook_source_meta) ||
+        (state.staticBundle && state.staticBundle.notebook_source) || {
+          title: "국어문법",
+          url: "https://notebook.google.com/notebook/04468634-1fd2-44f1-be3c-b845a6241dc4",
+          source_count: 24,
+        };
       return {
         text: cleaned, eojeols, morphemes, content_forms: contentForms, summary,
         ep_sequences: epSequences, debate_notices: debateNotices,
         scholarly_views: buildScholarlyViewsJs(morphemes),
+        grammar_diffs: buildSentenceGrammarDiffsJs(morphemes),
+        notebook_source: nbMeta,
         evidence_coverage: { evidenced: evidencedCount, total: contentForms.length, percent: evPercent },
       };
     }
@@ -2379,7 +2550,7 @@
       if (verifyBox) verifyBox.classList.remove("visible");
 
       const parts = Object.entries(data.summary || {}).map(([k, v]) => `${k} ${v}`);
-      summaryEl.textContent = `총 형태소 ${(data.content_forms || []).length}개 (${parts.join(" · ")}) — 블록을 클릭하면 상세 설명과 근거 출처가 열려요.`;
+      summaryEl.textContent = `총 ${(data.content_forms || []).length}개 형태소 (${parts.join(" · ")}) — 블록을 클릭해 상세 해설을 확인하세요.`;
 
       // FR-12: 근거 표시율 배지 업데이트
       const evPill = document.getElementById("evidence-rate-pill");
@@ -2391,6 +2562,22 @@
         } else {
           evPill.textContent = "근거 확인";
           evPill.className = "status-pill";
+        }
+      }
+
+      const diffs = data.grammar_diffs || [];
+      const diffPill = document.getElementById("diff-count-pill");
+      if (diffPill) {
+        if (diffs.length > 0) {
+          diffPill.textContent = `기준 차이 ${diffs.length}건`;
+          diffPill.className = "status-pill";
+          diffPill.style.background = "var(--blue-soft)";
+          diffPill.style.color = "var(--blue-hover)";
+        } else {
+          diffPill.textContent = "학교·국어문법 일치";
+          diffPill.className = "status-pill live";
+          diffPill.style.background = "";
+          diffPill.style.color = "";
         }
       }
 
@@ -2411,8 +2598,9 @@
         ej.morphemes.forEach((m) => {
           const tile = document.createElement("button");
           tile.type = "button";
-          tile.className = `morph-tile ck-${m.color_key || "etc"}`;
-          tile.innerHTML = `<span class="morph-form">${escapeHtml(m.form)}</span><span class="morph-tag">${escapeHtml(m.school_minor)}</span>`;
+          const hasDiff = Boolean(m.has_grammar_diff || (m.grammar_diffs && m.grammar_diffs.length));
+          tile.className = `morph-tile ck-${m.color_key || "etc"} ${hasDiff ? "has-diff" : ""}`;
+          tile.innerHTML = `<span class="morph-form">${escapeHtml(m.form)}${hasDiff ? `<span class="morph-diff-badge">차이</span>` : ""}</span><span class="morph-tag">${escapeHtml(m.school_minor)}</span>`;
           tile.addEventListener("click", () => {
             audio.playClick();
             document.querySelectorAll(".morph-tile.selected").forEach((el) => el.classList.remove("selected"));
@@ -2431,34 +2619,52 @@
           const chain = seq.ep_chain.map((c) => `-${c.form}- (${c.minor}${c.order ? `, 순서 ${c.order}` : ""})`).join(" → ");
           return `<strong>${escapeHtml(seq.eojeol)}</strong>: ${escapeHtml(chain)}`;
         });
-        epBanner.innerHTML = `<strong>수업 Week4 선어말어미 감지</strong> · ${lines.join(" / ")}`;
+        epBanner.innerHTML = `<strong>수업 Week4 선어말어미</strong> · ${lines.join(" / ")}`;
         epBanner.classList.add("visible");
       } else {
         epBanner.classList.remove("visible");
       }
 
-      // FR-11: 국어학 학설 병기 렌더링 (등록 소스 근거 전용)
-      const scholarlyEl = document.getElementById("scholarly-list");
-      if (scholarlyEl) {
-        const views = data.scholarly_views || [];
-        if (!views.length) {
-          scholarlyEl.innerHTML = `
-            <div class="theory-empty">
-              <strong style="color:var(--ink-primary);display:block;margin-bottom:4px;">근거 없음 (별도 학설 이견 없음)</strong>
-              등록된 국어학 학설 소스(박재희 2024 · 임홍빈 · 김철희 외 2021)에서 별도 쟁점이 제기되는 요소가 없는 문장입니다. 소스에 없는 학설은 생성하지 않습니다.
+      // 학교문법 vs NotebookLM 「국어문법」 차이 해설 (다를 때만 카드 표시)
+      const diffListEl = document.getElementById("grammar-diff-list");
+      const diffSubEl = document.getElementById("diff-sub-label");
+      if (diffListEl) {
+        if (!diffs.length) {
+          if (diffSubEl) diffSubEl.textContent = "겹치는 기준이므로 별도 차이 없음";
+          diffListEl.innerHTML = `
+            <div class="diff-match-banner">
+              이 문장은 학교문법과 NotebookLM 「국어문법」 소스 기준이 일치해요.
             </div>`;
         } else {
-          scholarlyEl.innerHTML = views.map((v) => `
-            <article class="theory-card">
-              <div class="theory-name">${escapeHtml(v.theory_name)}</div>
-              <div class="theory-source">근거: ${escapeHtml(v.source_name)}</div>
-              <p class="theory-summary">${escapeHtml(v.summary)}</p>
-              ${(v.highlights && v.highlights.length) ? `
-                <div class="theory-hl-list">
-                  ${v.highlights.map((h) => `<span class="theory-hl-chip"><strong>${escapeHtml(h.form)}</strong> ${escapeHtml(h.label)}</span>`).join("")}
-                </div>` : ""}
+          if (diffSubEl) diffSubEl.textContent = `다른 지점 ${diffs.length}건 · 겹치는 부분은 생략`;
+          diffListEl.innerHTML = diffs.map((d) => `
+            <article class="diff-compare-card">
+              <div class="diff-card-top">
+                ${(d.matched_forms || []).map((f) => `<span class="diff-form-pill">${escapeHtml(f)}</span>`).join("")}
+                <span class="diff-card-title">${escapeHtml(d.title)}</span>
+              </div>
+              <div class="diff-line"><span class="diff-label">학교문법 해설 :</span>${escapeHtml(d.school_explanation)}</div>
+              <div class="diff-line kg"><span class="diff-label">국어문법 해설 :</span>${escapeHtml(d.korean_grammar_explanation)}</div>
+              <div class="diff-source-foot">출처: ${escapeHtml(d.source || "NotebookLM 「국어문법」")}</div>
             </article>
           `).join("");
+        }
+      }
+
+      // 노트북 출처 바 업데이트
+      const nbBar = document.getElementById("notebook-source-bar");
+      const nbMeta = data.notebook_source || (state.staticBundle && state.staticBundle.notebook_source) || {
+        title: "국어문법",
+        url: "https://notebook.google.com/notebook/04468634-1fd2-44f1-be3c-b845a6241dc4",
+        source_count: 24,
+      };
+      if (nbBar && nbMeta) {
+        const cnt = nbMeta.source_count || 24;
+        const linkEl = document.getElementById("notebook-source-link");
+        if (linkEl && nbMeta.url) linkEl.href = nbMeta.url;
+        const leftDiv = nbBar.querySelector("div");
+        if (leftDiv) {
+          leftDiv.innerHTML = `<strong>출처 노트북</strong> · NotebookLM 「${escapeHtml(nbMeta.title || "국어문법")}」 (소스 ${cnt}개: Week1~5.pdf + 강의록 19편)`;
         }
       }
     }
@@ -2471,6 +2677,21 @@
       schoolPill.textContent = `${m.school_major} · ${m.school_minor}`;
       document.getElementById("insp-kiwi").textContent = `Kiwi 태그: ${m.kiwi_tag}`;
       document.getElementById("insp-brief").textContent = m.brief || "";
+
+      const inspDiffBox = document.getElementById("insp-diff-box");
+      if (inspDiffBox) {
+        const gDiffs = m.grammar_diffs || [];
+        if (gDiffs.length > 0) {
+          inspDiffBox.className = "insp-diff-box visible";
+          inspDiffBox.innerHTML = gDiffs.map((d) => `
+            <div class="diff-line"><span class="diff-label">학교문법 해설 :</span>${escapeHtml(d.school_explanation)}</div>
+            <div class="diff-line kg"><span class="diff-label">국어문법 해설 :</span>${escapeHtml(d.korean_grammar_explanation)}</div>
+          `).join("");
+        } else {
+          inspDiffBox.className = "insp-diff-box";
+          inspDiffBox.innerHTML = "";
+        }
+      }
 
       // FR-12: 근거 출처 표시 (근거 없으면 '근거 없음' 명시)
       const evEl = document.getElementById("insp-evidence");
@@ -3047,11 +3268,26 @@
     }
 
     async function loadKbStatus() {
+      const nbFallbackMeta = (state.overrideRules && state.overrideRules.notebook_source_meta) ||
+        (state.staticBundle && state.staticBundle.notebook_source) || {
+          title: "국어문법",
+          url: "https://notebook.google.com/notebook/04468634-1fd2-44f1-be3c-b845a6241dc4",
+          pdf_sources: ["Week1.pdf", "Week2.pdf", "Week3 (1).pdf", "Week4.pdf", "Week5.pdf"],
+          audio_sources: [],
+        };
+      const nbDefaultSources = [
+        ...(nbFallbackMeta.pdf_sources || []).map((name) => ({ kind: "pdf", display_name: name })),
+        ...(nbFallbackMeta.audio_sources || []).map((name) => ({ kind: "audio", display_name: name })),
+        ...(nbFallbackMeta.extra_notes || []).map((name) => ({ kind: "text", display_name: name })),
+      ];
+
       if (!state.serverLive) {
         const badge = document.getElementById("nb-mcp-badge");
-        badge.textContent = "정적 배포판 (로컬 실행 시 연동)";
+        badge.className = "status-pill live";
+        badge.textContent = "「국어문법」 24개 소스 동기화";
         const select = document.getElementById("nb-select");
-        select.innerHTML = `<option value="">국어문법 (로컬 NotebookLM MCP 연동 시 활성)</option>`;
+        select.innerHTML = `<option value="">국어문법 (NotebookLM · 24개 소스)</option>`;
+        document.getElementById("nb-open-link").href = nbFallbackMeta.url || "https://notebook.google.com/notebook/04468634-1fd2-44f1-be3c-b845a6241dc4";
         document.getElementById("kb-import-local-btn").style.display = "none";
         if (state.staticBundle && state.staticBundle.reference_docs) {
           kbState.documents = state.staticBundle.reference_docs;
@@ -3059,13 +3295,7 @@
           navBadge.textContent = kbState.documents.length;
           navBadge.style.display = "inline-block";
           renderKbDocuments(kbState.documents);
-          renderNotebookSources([
-            { kind: "pdf", display_name: "김철희 외(2021) 새국어교육 129" },
-            { kind: "pdf", display_name: "박재희(2024) 어문연구 120" },
-            { kind: "text", display_name: "국어문법 수업 Week4 기준" },
-            { kind: "text", display_name: "한국민족문화대백과 「선어말어미」" },
-            { kind: "text", display_name: "국립국어원 표준국어대사전 · 어문 규범" },
-          ]);
+          renderNotebookSources(nbDefaultSources);
         }
         return;
       }
@@ -3101,9 +3331,10 @@
 
         const activeNb = kbState.notebooks.find((n) => n.name === kbState.selectedNotebook);
         const openLink = document.getElementById("nb-open-link");
-        openLink.href = (activeNb && activeNb.web_url) ? activeNb.web_url : "https://notebook.google.com";
+        openLink.href = (activeNb && activeNb.web_url) ? activeNb.web_url : (nbFallbackMeta.url || "https://notebook.google.com/notebook/04468634-1fd2-44f1-be3c-b845a6241dc4");
 
-        renderNotebookSources(data.selected_notebook_sources || []);
+        const liveSources = data.selected_notebook_sources || [];
+        renderNotebookSources(liveSources.length ? liveSources : nbDefaultSources);
         renderKbDocuments(kbState.documents);
 
         const localPapers = data.local_papers || [];

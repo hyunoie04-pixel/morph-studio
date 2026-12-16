@@ -103,12 +103,20 @@ def get_kb_status() -> dict[str, Any]:
     state = _load_state()
     nb_status = notebook_sync.list_notebooks()
 
-    # 기본 선택 노트북 자동 지정 ('국어문법' 또는 '형태소'가 들어간 노트북 우선)
+    # 기본 선택 노트북 자동 지정 ('국어문법' 노트북 04468634-1fd2-44f1-be3c-b845a6241dc4 최우선)
     selected_nb = state.get("selected_notebook")
     notebooks = nb_status.get("notebooks", [])
     if notebooks and not any(n["name"] == selected_nb for n in notebooks):
         preferred = next(
-            (n for n in notebooks if any(k in n["display_name"] for k in ("형태소", "국어문법", "문법"))),
+            (
+                n
+                for n in notebooks
+                if n.get("id") == "04468634-1fd2-44f1-be3c-b845a6241dc4"
+                or n.get("display_name") == "국어문법"
+            ),
+            None,
+        ) or next(
+            (n for n in notebooks if any(k in n["display_name"] for k in ("국어문법", "문법", "형태소"))),
             notebooks[0],
         )
         selected_nb = preferred["name"]

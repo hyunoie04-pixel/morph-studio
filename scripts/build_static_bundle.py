@@ -18,6 +18,10 @@ EXTRA_SAMPLE_SENTENCES = [
     "영호는 신문을 보면서 밥을 먹는다.",
     "철호가 넥타이를 고쳐 매면서 나에게 인사를 했어요.",
     "잡으시었었겠사옵나이다.",
+    "그 사람은 학생이다.",
+    "책상 위에 사과가 있다.",
+    "아이들이 안전하게 길을 건넜다.",
+    "봄 바람",
 ]
 
 PRECOMPUTED_VERIFICATIONS = {
@@ -124,6 +128,7 @@ def main() -> None:
     bundle = {
         "levels": gold.get("levels", []),
         "items": gold.get("items", []),
+        "notebook_source": analyzer._notebook_meta,
         "preanalyzed_default": preanalyzed_default,
         "preanalyzed_split": preanalyzed_split,
         "precomputed_verifications": PRECOMPUTED_VERIFICATIONS,
